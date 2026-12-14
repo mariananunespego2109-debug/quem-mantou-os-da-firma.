@@ -1,0 +1,29 @@
+# Quem Matou os da Firma? — Multiplayer automático
+
+Versão beta sem central/administrador. Cada participante entra pelo próprio celular. Um jogador cria a sala, recebe o código e o QR Code, e qualquer participante pode iniciar quando houver pelo menos 4 jogadores.
+
+## Como funciona
+- O servidor distribui os papéis em segredo.
+- A noite dura 45 segundos, a discussão 75 segundos e a votação 30 segundos.
+- As fases avançam automaticamente; ninguém precisa controlar o jogo em um computador.
+- Todos veem o placar público, os jogadores vivos/eliminados e os acontecimentos.
+- Papéis dos jogadores vivos e o chat dos assassinos permanecem privados.
+- A TV é opcional: abra `/tv?room=CODIGO` para acompanhar a partida e exibir o QR Code durante o lobby.
+
+## Publicar no Render
+- Runtime: Node
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check: `/health`
+
+## Executar localmente
+1. Instale Node.js 18 ou superior.
+2. Na pasta do projeto, execute `npm install`.
+3. Execute `npm start`.
+4. Abra `http://localhost:3000`.
+
+## Observações da versão beta
+As salas ficam na memória do processo. Se o serviço reiniciar, as partidas em andamento são perdidas. O plano gratuito de hospedagem pode suspender o serviço quando inativo. Recomendado testar com 4 ou mais celulares antes de uma partida real. Esta versão implementa fases automáticas e placar público básico; recursos avançados de algumas funções/roles ainda podem precisar de balanceamento e testes.
+
+## Deploy no Render (GitHub)
+`package.json`, `server.js` e a pasta `public/` precisam ficar na **raiz do repositório** (não dentro de outra pasta). Se estiverem em uma subpasta, defina **Root Directory** no Render com o nome dela. Ao subir pelo site do GitHub, arraste a pasta `public` inteira para manter a estrutura.

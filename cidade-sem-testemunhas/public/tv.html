@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090609"><title>Quem Matou os da Firma? · Tela da TV</title>
+<link rel="stylesheet" href="/tv.css">
+</head>
+<body>
+<div class="noise"></div>
+<div class="scene" id="scene" aria-hidden="true"><div class="stars"></div><div class="fog fog1"></div><div class="fog fog2"></div><div class="skyline"></div><div class="spot"></div><div class="vignette"></div></div>
+<div class="curtain" id="curtain" aria-hidden="true"><div class="curtain-kicker" id="curtainKicker"></div><div class="curtain-title" id="curtainTitle"></div></div>
+<main id="connect" class="connect">
+  <div class="kicker">MISTÉRIO NA FIRMA · TRANSMISSÃO UNIVERSAL</div>
+  <h1>QUEM <span>MATOU</span><br>OS DA FIRMA?</h1>
+  <p class="subtitle">TELA DA FIRMA</p><div class="cast" id="cast"></div>
+  <label for="roomCode">CÓDIGO DA PARTIDA</label>
+  <input id="roomCode" maxlength="6" autocomplete="off" placeholder="ABC123">
+  <button id="connectBtn">CONECTAR À CIDADE</button>
+  <p id="error" class="error" aria-live="polite"></p>
+  <p class="help">Crie uma sala em qualquer celular ou computador e digite o código aqui. A TV exibirá o QR Code para todos entrarem.</p>
+</main>
+<section id="broadcast" class="broadcast" hidden>
+  <header class="topbar"><div><div class="kicker">ARQUIVO CONFIDENCIAL · A FIRMA</div><h1>QUEM <span>MATOU</span> OS DA FIRMA?</h1></div><div class="roomtag">SALA <strong id="roomLabel">------</strong><i id="connection">CONECTANDO</i></div></header>
+  <div class="timebar" id="timebar"><i id="timebarFill"></i></div>
+  <section class="hero" id="hero"><div class="moon"></div><div class="kicker" id="roundLabel">AGUARDANDO</div><h2 id="headline">A CIDADE AGUARDA.</h2><p id="subline">Ninguém está acima de qualquer suspeita.</p></section>
+  <section id="entryQrPanel" class="entry-qr-panel" hidden><div class="section-title">ENTRE NA PARTIDA</div><p>Escaneie o código com a câmera do celular e informe seu nome.</p><img id="entryQr" alt="QR Code para entrar na partida"><div id="entryUrl" class="entry-url"></div></section>
+  <section class="columns">
+    <article class="block"><div class="section-title">MORADORES</div><div id="roster" class="roster"></div></article>
+    <article class="block chronology"><div class="section-title">CRÔNICAS DA CIDADE</div><div id="events" class="events"><p>Aguardando os primeiros acontecimentos...</p></div></article>
+  </section>
+  <footer><span>AS IDENTIDADES DOS VIVOS PERMANECEM EM SEGREDO</span><span>TRANSMISSÃO UNIVERSAL</span></footer>
+</section>
+<script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script>renderCast(document.getElementById("cast"))</script><script src="/tv.js"></script>
+</body></html>
