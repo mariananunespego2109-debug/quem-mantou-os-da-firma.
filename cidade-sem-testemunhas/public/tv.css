@@ -83,3 +83,37 @@ body[data-phase=lobby] .entry-qr-panel{animation:qrpulse 3s ease-in-out infinite
 .connect .cast{max-width:100%;margin:22px auto 0}.connect .cast figcaption{font-size:clamp(9px,1.1vw,14px)}
 .connect{width:min(960px,94vw);margin:3vh auto;padding:clamp(18px,3vw,40px)}.connect h1{font-size:clamp(34px,5vw,64px);margin:14px 0}.connect label{margin:20px 0 6px}
 .cast{max-width:100%}@media(max-width:560px){.cast{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== TV: mais cor, retratos e efeitos ===== */
+.person{display:flex;align-items:center;gap:12px;padding:10px;border-left:4px solid var(--ac);background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 20%,#20151d),#1a1018);position:relative}
+.person .pt{position:relative;flex:0 0 auto;width:clamp(44px,4.6vw,76px);aspect-ratio:4/5;border-radius:10px;overflow:hidden;border:2px solid var(--ac);background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--ac) 55%,#000),#120a1c 80%);display:flex;align-items:flex-end;box-shadow:0 0 16px color-mix(in srgb,var(--ac) 40%,transparent)}
+.person .pt svg{width:100%;height:auto}.person .pt i{margin:auto;font-style:normal;font-size:1.6rem}
+.person .pi{min-width:0}.person .pi em{color:#ff879b;font:10px 'Courier New',monospace;font-style:normal}
+.person.dead .pt{filter:grayscale(1) brightness(.6)}.person.dead{opacity:.85}.pt-x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff2f4d;font-size:clamp(26px,3vw,48px);background:rgba(0,0,0,.45)}
+.person .role.ok{color:#8affb4}.roster{grid-template-columns:repeat(2,minmax(0,1fr))}.person small{font:11px 'Courier New',monospace}
+.block{background:linear-gradient(160deg,rgba(28,18,40,.88),rgba(14,10,20,.9));border-color:color-mix(in srgb,var(--pa,#b06bff) 45%,#000)}
+.section-title{color:var(--pa,#e4a0af)}
+body[data-phase=lobby]{--pa:#b06bff}body[data-phase=night]{--pa:#6a95ff}body[data-phase=discussion]{--pa:#ffb02e}body[data-phase=vote]{--pa:#ff3d6e}body[data-phase=ended]{--pa:#3df0b0}
+.timebar i{background:linear-gradient(90deg,var(--pa,#8e1934),#fff)}
+.event{display:flex;gap:10px;align-items:center}.event.k-death{border-left-color:#ff2f4d;background:#2a0d17}.event.k-save{border-left-color:#2fe38c;background:#0c2418}.event.k-win{border-left-color:#ffd23a;background:#2a2308}.event.k-vote{border-left-color:#ffb02e}.event.k-silence{border-left-color:#ff6fd2}
+.chat-title{margin-top:18px}.tvchat{display:flex;flex-direction:column;gap:7px;min-height:60px}
+.tvmsg{display:flex;gap:9px;align-items:center;padding:7px 10px;background:#1c1226;border-left:3px solid var(--ac);border-radius:0 8px 8px 0;font-size:clamp(12px,1.1vw,17px);animation:eventin .5s}.tvmsg b{color:var(--ac)}
+.tvmsg-av{width:30px;height:36px;border-radius:7px;overflow:hidden;border:2px solid var(--ac);flex:0 0 auto;display:flex;align-items:flex-end}.tvmsg-av svg{width:100%}
+.soundbtn{position:fixed;right:16px;bottom:16px;z-index:70;padding:14px 20px;background:#6a2cc4;color:#fff;border:2px solid #d37bff;border-radius:12px;font-size:16px;cursor:pointer;animation:blink .8s infinite alternate}
+.tvfx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.85);backdrop-filter:blur(4px)}
+.tvfx.death{animation:flash .9s}@keyframes flash{0%{background:#ff0030}100%{background:rgba(0,0,0,.85)}}
+.tv-death{animation:dfin .8s cubic-bezier(.2,1.5,.4,1)}@keyframes dfin{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.tdk{font:clamp(22px,3vw,44px) Impact,sans-serif;letter-spacing:.4em;color:#ff4d6e}
+.tdav{position:relative;width:clamp(180px,22vw,320px);aspect-ratio:4/5;margin:22px auto;border-radius:22px;overflow:hidden;border:5px solid var(--ac);display:flex;align-items:flex-end;background:radial-gradient(circle at 50% 25%,#3a1020,#0c0408);filter:grayscale(.9) contrast(1.1);animation:wobble 1.6s ease-out}.tdav svg{width:100%}
+.tdav span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(90px,13vw,200px);color:#ff2f4d;background:rgba(0,0,0,.4)}
+@keyframes wobble{0%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+.tv-death h2{font:clamp(36px,6vw,90px) Impact,sans-serif;margin:0;letter-spacing:.06em}.tv-death p{font-size:clamp(16px,2vw,30px);color:#ffb7c4;margin:8px 0 0}
+.end-big div{font-size:clamp(90px,14vw,220px);animation:float 1s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-16px) rotate(4deg)}}
+.end-big h1{font-size:clamp(40px,8vw,130px);margin:0;color:#fff;text-shadow:0 0 50px var(--pa)}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}.confetti i{position:absolute;top:-24px;width:12px;height:20px;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+body[data-phase=night] .scene{background:linear-gradient(#02030f,#0a0a2e 55%,#1a0b3c)}
+body[data-phase=discussion] .scene{background:linear-gradient(#5a2210,#2a1220 55%,#100a10)}
+body[data-phase=vote] .scene{background:linear-gradient(#4a0a1e,#1a0610 55%,#0b0408)}
+body[data-phase=ended] .scene{background:radial-gradient(ellipse at 50% 30%,#0e5a44,#05100c 70%)}
+body[data-phase=lobby] .scene{background:linear-gradient(#1a0b3c,#0a0612)}
+@media(max-width:1000px){.roster{grid-template-columns:1fr 1fr}}

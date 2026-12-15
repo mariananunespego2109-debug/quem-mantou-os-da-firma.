@@ -8,6 +8,8 @@
 <body>
 <div class="noise"></div>
 <div class="scene" id="scene" aria-hidden="true"><div class="stars"></div><div class="fog fog1"></div><div class="fog fog2"></div><div class="skyline"></div><div class="spot"></div><div class="vignette"></div></div>
+<button id="soundBtn" class="soundbtn" hidden>🔈 CLIQUE PARA ATIVAR O SOM</button>
+<div id="tvFx" class="tvfx" hidden></div>
 <div class="curtain" id="curtain" aria-hidden="true"><div class="curtain-kicker" id="curtainKicker"></div><div class="curtain-title" id="curtainTitle"></div></div>
 <main id="connect" class="connect">
   <div class="kicker">MISTÉRIO NA FIRMA · TRANSMISSÃO UNIVERSAL</div>
@@ -26,9 +28,9 @@
   <section id="entryQrPanel" class="entry-qr-panel" hidden><div class="section-title">ENTRE NA PARTIDA</div><p>Escaneie o código com a câmera do celular e informe seu nome.</p><img id="entryQr" alt="QR Code para entrar na partida"><div id="entryUrl" class="entry-url"></div></section>
   <section class="columns">
     <article class="block"><div class="section-title">MORADORES</div><div id="roster" class="roster"></div></article>
-    <article class="block chronology"><div class="section-title">CRÔNICAS DA CIDADE</div><div id="events" class="events"><p>Aguardando os primeiros acontecimentos...</p></div></article>
+    <article class="block chronology"><div class="section-title">CRÔNICAS DA FIRMA</div><div id="events" class="events"><p>Aguardando os primeiros acontecimentos...</p></div><div class="section-title chat-title">💬 CONVERSA</div><div id="tvChat" class="tvchat"></div></article>
   </section>
-  <footer><span>AS IDENTIDADES DOS VIVOS PERMANECEM EM SEGREDO</span><span>TRANSMISSÃO UNIVERSAL</span></footer>
+  <footer><span>AS FUNÇÕES DOS VIVOS PERMANECEM EM SEGREDO</span><span>TRANSMISSÃO UNIVERSAL</span></footer>
 </section>
-<script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script>renderCast(document.getElementById("cast"))</script><script src="/tv.js"></script>
+<script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script>renderCast(document.getElementById("cast"))</script><script src="/sfx.js"></script><script src="/tv.js"></script>
 </body></html>

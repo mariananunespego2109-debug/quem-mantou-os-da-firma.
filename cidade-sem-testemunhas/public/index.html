@@ -1,5 +1,56 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quem Matou os da Firma?</title><link rel="stylesheet" href="/style.css"></head><body><div class="grain"></div><header><div class="eyebrow">MULTIPLAYER · MISTÉRIO NA FIRMA</div><h1>QUEM <span>MATOU</span><br>OS DA FIRMA?</h1><p class="sub">Ninguém é inocente até que se prove o contrário.</p><div class="cast" id="cast"></div></header><main>
-<section class="panel" id="entry"><h2>ENTRAR NA CIDADE</h2><div class="tabs"><button class="active" data-tab="join">Entrar em uma sala</button><button data-tab="create">Criar sala</button></div><div id="joinForm"><label>Código da sala<input id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off"></label><label>Seu nome<input id="playerName" maxlength="24" placeholder="Como devemos chamar você?"></label><button class="primary" id="joinBtn">ENTRAR</button></div><div id="createForm" hidden><label>Seu nome<input id="createName" maxlength="24" placeholder="Como devemos chamar você?"></label><label>Máximo de jogadores<input id="maxPlayers" type="number" min="4" max="20" value="12"></label><button class="primary" id="createBtn">CRIAR SALA</button></div><p class="hint">Não existe administrador: qualquer participante pode iniciar quando houver pelo menos 4 jogadores. As fases avançam sozinhas.</p><div id="error" class="error"></div></section>
-<section class="panel" id="lobby" hidden><div class="roomline"><span>SALA <b id="roomCode"></b></span><span>AGUARDANDO</span></div><h2>Moradores convocados</h2><div id="roster" class="roster"></div><div class="join-qr"><h3>CONVIDE OS JOGADORES</h3><p>Escaneie o QR Code para entrar nesta sala.</p><img id="roomQr" alt="QR Code da sala"><a id="joinLink" target="_blank" rel="noopener">Link de entrada</a></div><a id="tvLink" class="tv-link" target="_blank" rel="noopener">ABRIR TELA DA TV</a><button class="primary" id="startBtn">INICIAR PARTIDA</button><p id="startHint" class="hint">São necessários pelo menos 4 jogadores. Qualquer participante pode iniciar.</p></section>
-<section class="panel" id="game" hidden><div class="roomline"><span id="gameRoom"></span><span id="phaseLabel"></span></div><div class="rolecard"><div class="eyebrow">SEU PAPEL SECRETO</div><h2 id="roleName">Aguardando...</h2><p id="roleDesc"></p><div id="partner"></div></div><h2 id="phaseTitle">A cidade aguarda</h2><div class="timer" id="timer">--</div><p class="hint" id="phaseHelp">A partida é controlada automaticamente.</p><div id="playerActions" hidden><h3>Ação da noite</h3><label>Escolha um alvo<select id="actionTarget"></select></label><button class="primary" id="actionBtn">ENVIAR AÇÃO</button></div><div id="voteActions" hidden><h3>Votação</h3><label>Quem deve ser eliminado?<select id="voteTarget"></select></label><button class="primary" id="voteBtn">CONFIRMAR VOTO</button></div><div id="assassinChat" hidden><h3>Canal secreto dos assassinos</h3><div id="chatMessages" class="chat"></div><div class="chatrow"><input id="chatInput" placeholder="Converse com seu parceiro..."><button id="chatSend">Enviar</button></div></div><div id="privateResult" class="notice" hidden></div><div id="deadScreen" hidden class="dead"><h2>VOCÊ FOI ELIMINADO</h2><p>Agora você acompanha a partida como espectador.</p></div></section>
-<section class="panel" id="scorePanel" hidden><h2>PLACAR DA CIDADE</h2><div id="scoreRoster" class="roster"></div></section><section class="panel" id="eventsPanel" hidden><h2>CRÔNICAS DA CIDADE</h2><div id="events" class="events"></div></section></main><footer>UM JOGO DE MISTÉRIO · MULTIPLAYER AUTOMÁTICO</footer><script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script>renderCast(document.getElementById("cast"))</script><script src="/app.js"></script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0710"><title>Quem Matou os da Firma?</title><link rel="stylesheet" href="/style.css"></head>
+<body data-phase="lobby">
+<div class="bg"><div class="stars"></div><div class="rays"></div><div class="pulse"></div></div><div class="grain"></div>
+
+<div class="topbar" id="topbar" hidden>
+  <div class="brand">QUEM <b>MATOU</b> OS DA FIRMA?</div>
+  <div class="tb-right"><span class="roomtag" id="roomTag"></span><button class="icon-btn" id="muteBtn" aria-label="Som">🔊</button><button class="icon-btn leave" id="leaveBtn">Sair</button></div>
+</div>
+
+<header id="cover"><div class="eyebrow">MULTIPLAYER · MISTÉRIO NA FIRMA</div><h1>QUEM <span>MATOU</span><br>OS DA FIRMA?</h1><p class="sub">Ninguém é inocente até que se prove o contrário.</p><div class="cast" id="cast"></div></header>
+
+<main>
+<section class="panel" id="entry">
+  <h2>ENTRAR NA FIRMA</h2>
+  <div class="tabs"><button class="active" data-tab="join">Entrar em uma sala</button><button data-tab="create">Criar sala</button></div>
+  <div id="joinForm"><label>Código da sala<input id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters"></label><label>Seu nome<input id="playerName" maxlength="24" placeholder="Como devemos chamar você?"></label><button class="primary" id="joinBtn">ENTRAR</button></div>
+  <div id="createForm" hidden><label>Seu nome<input id="createName" maxlength="24" placeholder="Como devemos chamar você?"></label><label>Máximo de jogadores (4 a 10)<input id="maxPlayers" type="number" min="4" max="10" value="10"></label><button class="primary" id="createBtn">CRIAR SALA</button></div>
+  <p class="hint">Sem administrador: qualquer um inicia a partida com 4 ou mais jogadores. Saiu sem querer? Entre de novo com o <b>mesmo nome</b> e você volta ao seu lugar.</p>
+  <div id="error" class="error"></div>
+</section>
+
+<section class="panel" id="lobby" hidden>
+  <div class="roomline"><span>SALA <b id="roomCode"></b></span><span id="lobbyCount"></span></div>
+  <h2>ESCOLHA SEU PERSONAGEM</h2>
+  <p class="hint" id="pickHint">Toque em um personagem livre. Todo mundo vai te reconhecer por ele durante a partida.</p>
+  <div id="pickGrid" class="pick-grid"></div>
+  <h3 class="sec">NA SALA</h3><div id="lobbyRoster" class="roster"></div>
+  <div class="join-qr"><h3>CONVIDE OS JOGADORES</h3><img id="roomQr" alt="QR Code da sala"><a id="joinLink" target="_blank" rel="noopener">Link de entrada</a></div>
+  <a id="tvLink" class="tv-link" target="_blank" rel="noopener">📺 ABRIR TELA DA TV</a>
+  <div class="chatbox"><h3 class="sec">CONVERSA</h3><div id="lobbyChat" class="chat"></div><div class="chatrow"><input id="lobbyChatInput" maxlength="200" placeholder="Diga algo..."><button id="lobbyChatSend">Enviar</button></div></div>
+  <button class="primary big" id="startBtn">INICIAR PARTIDA</button><p id="startHint" class="hint"></p>
+</section>
+
+<section class="panel" id="game" hidden>
+  <div class="me-card" id="meCard"></div>
+  <div class="phase-hero" id="phaseHero">
+    <div class="ph-text"><div class="eyebrow" id="phaseLabel"></div><h2 id="phaseTitle"></h2><p class="hint" id="phaseHelp"></p></div>
+    <div class="ring"><svg viewBox="0 0 100 100"><circle class="r-bg" cx="50" cy="50" r="44"/><circle class="r-fg" id="ringFg" cx="50" cy="50" r="44"/></svg><span id="timer">--</span></div>
+  </div>
+  <div id="privateResult" class="notice" hidden></div>
+  <div id="playerActions" hidden><h3 class="sec" id="actionTitle">AÇÃO DA NOITE</h3><p class="hint" id="actionHint"></p><div id="actionGrid" class="target-grid"></div><button class="primary" id="forgeBtn" hidden>✒️ PLANTAR EVIDÊNCIA FALSA</button></div>
+  <div id="voteActions" hidden><h3 class="sec">VOTAÇÃO <small id="voteCount"></small></h3><p class="hint">Toque em quem deve ser eliminado. Dá para mudar o voto até o tempo acabar.</p><div id="voteGrid" class="target-grid"></div></div>
+  <div id="assassinChat" hidden class="chatbox evil"><h3 class="sec">🔪 CANAL SECRETO DOS ASSASSINOS</h3><div id="secretMessages" class="chat"></div><div class="chatrow"><input id="secretInput" maxlength="200" placeholder="Combinem a mesma vítima..."><button id="secretSend">Enviar</button></div></div>
+  <div id="publicChat" class="chatbox"><h3 class="sec">💬 CONVERSA DA FIRMA</h3><div id="gameChat" class="chat"></div><div class="chatrow"><input id="gameChatInput" maxlength="200" placeholder="Fale na discussão..."><button id="gameChatSend">Enviar</button></div><p id="chatLock" class="hint" hidden></p></div>
+  <div id="endPanel" class="end-panel" hidden></div>
+  <h3 class="sec">MORADORES</h3><div id="gameRoster" class="strip"></div>
+  <h3 class="sec">CRÔNICAS DA FIRMA</h3><div id="events" class="events"></div>
+</section>
+</main>
+<footer>UM JOGO DE MISTÉRIO · MULTIPLAYER AUTOMÁTICO</footer>
+
+<div id="reveal" class="reveal" hidden></div>
+<div id="fx" class="fx" hidden></div>
+<div id="toasts" class="toasts"></div>
+<script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script src="/sfx.js"></script><script src="/app.js"></script>
+</body></html>

@@ -1,114 +1,113 @@
 (function () {
   var socket = io();
   function byId(id) { return document.getElementById(id); }
-  var connectedRoom = null;
-  var qrRequestFor = null;
-  var currentDeadline = null;
-  var prevPhase = null, prevDead = {}, prevIds = {}, prevEventAt = 0, firstRender = true, phaseStart = 0, phaseTotal = 0;
-  var curtainTimer = null;
-  var CURTAIN = { night: ['A NOITE CAI', 'TODOS ESTÃO DORMINDO...'], discussion: ['AMANHECEU', 'QUEM ESTÁ MENTINDO?'], vote: ['HORA DO JULGAMENTO', 'A CIDADE VAI JULGAR.'], ended: ['FIM DE JOGO', null], lobby: null };
-  function playCurtain(kicker, title) {
-    var c = byId('curtain'); byId('curtainKicker').textContent = kicker; byId('curtainTitle').textContent = title;
-    c.classList.remove('play'); void c.offsetWidth; c.classList.add('play');
-    clearTimeout(curtainTimer); curtainTimer = setTimeout(function () { c.classList.remove('play'); }, 3300);
-  }
+  var connectedRoom = null, qrRequestFor = null, currentDeadline = null, phaseTotal = 0, curtainTimer = null, fxTimer = null;
+  var prevPhase = null, prevDead = {}, prevIds = {}, prevEventAt = 0, firstRender = true, lastTick = null;
+  var CURTAIN = { night: ['A NOITE CAI', 'TODOS ESTÃO DORMINDO...'], discussion: ['AMANHECEU', 'QUEM ESTÁ MENTINDO?'], vote: ['HORA DO JULGAMENTO', 'A FIRMA VAI JULGAR.'], ended: ['FIM DE JOGO', null] };
+  var ICON = { death: '💀', save: '🛡️', silence: '🤐', vote: '⚖️', win: '🏆', start: '🌙', join: '👋', leave: '🚪', info: '📰' };
+
   byId('connectBtn').addEventListener('click', connectTV);
-  byId('roomCode').addEventListener('keydown', function (event) {
-    if (event.key === 'Enter' || event.keyCode === 13) connectTV();
-  });
+  byId('roomCode').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.keyCode === 13) connectTV(); });
+  var sb = byId('soundBtn');
+  function checkSound() { sb.hidden = SFX.ready() || SFX.isMuted(); }
+  ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { SFX.unlock(); setTimeout(checkSound, 200); }); });
+  setInterval(checkSound, 1500);
 
   function connectTV() {
+    SFX.unlock();
     var code = byId('roomCode').value.replace(/\s+/g, '').toUpperCase();
     byId('error').textContent = '';
     if (!code) { byId('error').textContent = 'Digite o código da sala.'; return; }
     socket.emit('join-tv', { code: code }, function (result) {
-      if (!result || !result.ok) {
-        byId('error').textContent = (result && result.error) || 'Não foi possível conectar.';
-        return;
-      }
-      connectedRoom = result.code;
-      byId('connect').hidden = true;
-      byId('broadcast').hidden = false;
-      byId('roomLabel').textContent = result.code;
-      render(result.state);
-      loadJoinQr(result.code);
+      if (!result || !result.ok) { byId('error').textContent = (result && result.error) || 'Não foi possível conectar.'; return; }
+      connectedRoom = result.code; byId('connect').hidden = true; byId('broadcast').hidden = false; byId('roomLabel').textContent = result.code;
+      render(result.state); loadJoinQr(result.code); checkSound();
     });
   }
-
   socket.on('state', function (state) {
     if (connectedRoom && state && state.code === connectedRoom) { render(state); if (state.phase === 'lobby') loadJoinQr(state.code); else byId('entryQrPanel').hidden = true; }
   });
+  socket.on('chat', function (m) {
+    if (!connectedRoom) return;
+    var box = byId('tvChat'); var c = (m.character != null && CAST[m.character]) ? CAST[m.character].accent : '#999';
+    box.insertAdjacentHTML('beforeend', '<div class="tvmsg" style="--ac:' + c + '">' + (m.character != null ? '<span class="tvmsg-av">' + avatarSVG(m.character) + '</span>' : '') + '<div><b>' + esc(m.from) + '</b> ' + esc(m.text) + '</div></div>');
+    while (box.children.length > 7) box.removeChild(box.firstChild);
+    SFX.play('pop');
+  });
   var roomFromUrl = new URLSearchParams(window.location.search).get('room');
-  if (roomFromUrl) { byId('roomCode').value = roomFromUrl.toUpperCase(); connectTV(); }
-
-  socket.on('connect', function () {
-    if (byId('connection')) {
-      byId('connection').textContent = 'CONECTADO';
-      byId('connection').style.color = '#a9d6aa';
-    }
-  });
-  socket.on('disconnect', function () {
-    if (byId('connection')) {
-      byId('connection').textContent = 'SEM CONEXÃO';
-      byId('connection').style.color = '#ff879b';
-    }
-  });
+  if (roomFromUrl) { byId('roomCode').value = roomFromUrl.toUpperCase(); if (socket.connected) connectTV(); else socket.once('connect', connectTV); }
+  socket.on('connect', function () { byId('connection').textContent = 'CONECTADO'; byId('connection').style.color = '#a9d6aa'; if (connectedRoom) socket.emit('join-tv', { code: connectedRoom }, function () {}); });
+  socket.on('disconnect', function () { byId('connection').textContent = 'SEM CONEXÃO'; byId('connection').style.color = '#ff879b'; });
 
   function loadJoinQr(code) {
-    if (qrRequestFor === code) return;
-    qrRequestFor = code;
-    fetch('/api/room/' + encodeURIComponent(code) + '/qr').then(function (response) { return response.json(); }).then(function (data) {
-      if (!data.ok) throw new Error(data.error || 'QR indisponível');
-      byId('entryQr').src = data.qr;
-      byId('entryUrl').textContent = data.joinUrl;
-      byId('entryQrPanel').hidden = false;
+    if (qrRequestFor === code) return; qrRequestFor = code;
+    fetch('/api/room/' + encodeURIComponent(code) + '/qr').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) throw new Error(); byId('entryQr').src = d.qr; byId('entryUrl').textContent = d.joinUrl; byId('entryQrPanel').hidden = false;
     }).catch(function () { qrRequestFor = null; });
   }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  function esc(value) {
-    return String(value).replace(/[&<>"']/g, function (character) {
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character];
-    });
+  function playCurtain(kicker, title) {
+    var c = byId('curtain'); byId('curtainKicker').textContent = kicker; byId('curtainTitle').textContent = title;
+    c.classList.remove('play'); void c.offsetWidth; c.classList.add('play'); clearTimeout(curtainTimer); curtainTimer = setTimeout(function () { c.classList.remove('play'); }, 3300);
   }
-  setInterval(function(){ var tb=byId('timebar'); if(currentDeadline&&phaseTotal>0){ var f=Math.max(0,Math.min(1,(currentDeadline-Date.now())/phaseTotal)); byId('timebarFill').style.transform='scaleX('+f+')'; tb.classList.toggle('low',f<0.2); } else { byId('timebarFill').style.transform='scaleX(1)'; tb.classList.remove('low'); }
-    if(currentDeadline){ var left=Math.max(0,Math.ceil((currentDeadline-Date.now())/1000)); byId('roundLabel').textContent = byId('roundLabel').textContent.replace(/ · \d+s$/, '') + ' · ' + left + 's'; } }, 500);
+  function showFx(html, cls, ms) { var f = byId('tvFx'); f.className = 'tvfx ' + (cls || ''); f.innerHTML = html; f.hidden = false; clearTimeout(fxTimer); fxTimer = setTimeout(function () { f.hidden = true; }, ms || 4500); }
+  function confetti() { var h = ''; for (var i = 0; i < 120; i++) h += '<i style="left:' + Math.random() * 100 + '%;background:hsl(' + Math.random() * 360 + ',90%,60%);animation-delay:' + Math.random() * 1.5 + 's;animation-duration:' + (2.2 + Math.random() * 2.5) + 's"></i>'; return '<div class="confetti">' + h + '</div>'; }
+
+  setInterval(function () {
+    var fill = byId('timebarFill'), tb = byId('timebar');
+    if (currentDeadline && phaseTotal > 0) {
+      var left = Math.max(0, currentDeadline - Date.now()), f = Math.min(1, left / phaseTotal); fill.style.transform = 'scaleX(' + f + ')'; tb.classList.toggle('low', f < .2);
+      var sec = Math.ceil(left / 1000); byId('roundLabel').textContent = byId('roundLabel').textContent.replace(/ · \d+s$/, '') + ' · ' + sec + 's';
+      document.body.classList.toggle('hurry', sec <= 5 && sec > 0);
+      if (sec <= 5 && sec > 0 && sec !== lastTick && connectedRoom) SFX.play('tick'); lastTick = sec;
+    } else { fill.style.transform = 'scaleX(1)'; tb.classList.remove('low'); document.body.classList.remove('hurry'); }
+  }, 500);
+
   function render(state) {
-    var events = state.events || [];
-    var last = events.length ? events[events.length - 1].text : '';
-    var title = 'A CIDADE AGUARDA.';
-    var subtitle = 'Ninguém está acima de qualquer suspeita.';
-    var phase = String(state.phase || '').toLowerCase();
+    var events = state.events || [], players = state.players || [], last = events.length ? events[events.length - 1] : null;
+    var phase = String(state.phase || '').toLowerCase(), title = 'A FIRMA AGUARDA.', subtitle = 'Ninguém está acima de qualquer suspeita.';
     byId('roomLabel').textContent = state.code || '------';
     currentDeadline = state.deadline || null;
+    byId('roundLabel').textContent = 'RODADA ' + (state.round || 0) + ' · ' + ({ lobby: 'LOBBY', night: 'NOITE', discussion: 'DISCUSSÃO', vote: 'VOTAÇÃO', ended: 'FIM' }[phase] || phase.toUpperCase());
+    var newEvents = firstRender ? [] : events.filter(function (e) { return e.at > prevEventAt; });
     if (phase !== prevPhase) {
       phaseTotal = currentDeadline ? Math.max(1000, currentDeadline - Date.now()) : 0;
       document.body.setAttribute('data-phase', phase);
-      if (!firstRender && CURTAIN[phase]) {
-        var t = CURTAIN[phase][1] || (state.winner === 'Assassinos' ? 'OS ASSASSINOS VENCERAM.' : 'A CIDADE FOI SALVA.');
-        playCurtain(CURTAIN[phase][0], t);
+      if (!firstRender) {
+        if (prevPhase === 'lobby' && phase === 'night') { playCurtain('A PARTIDA COMEÇOU', 'CONFIRA SUA FUNÇÃO NO CELULAR'); SFX.play('start'); }
+        else if (CURTAIN[phase]) {
+          var t = CURTAIN[phase][1] || (state.winner === 'Assassinos' ? 'OS ASSASSINOS VENCERAM.' : 'A FIRMA FOI SALVA.'); playCurtain(CURTAIN[phase][0], t);
+          SFX.play({ night: 'night', discussion: 'day', vote: 'vote', ended: state.winner === 'Assassinos' ? 'lose' : 'win' }[phase]);
+        }
+        if (phase === 'ended') setTimeout(function () { showFx('<div class="end-big"><div>' + (state.winner === 'Assassinos' ? '🔪' : '🏆') + '</div><h1>' + (state.winner === 'Assassinos' ? 'OS ASSASSINOS VENCERAM' : 'A FIRMA FOI SALVA') + '</h1></div>' + (state.winner === 'Moradores' ? confetti() : ''), 'end', 7000); }, 3200);
+        if (phase === 'lobby') byId('tvChat').innerHTML = '';
       }
     }
-    byId('roundLabel').textContent = 'RODADA ' + (state.round || 0) + ' · ' + phase.toUpperCase();
     if (phase === 'night') { title = 'TODOS ESTÃO DORMINDO...'; subtitle = 'Alguém está escolhendo sua próxima vítima.'; }
-    else if (phase === 'day') { title = 'UMA NOVA MANHÃ...'; subtitle = last || 'A cidade desperta.'; }
-    else if (phase === 'discussion') { title = 'QUEM ESTÁ MENTINDO?'; subtitle = 'A cidade está reunida. Cada palavra pode ser uma pista.'; }
-    else if (phase === 'vote') { title = 'A CIDADE VAI JULGAR.'; subtitle = 'O destino de um morador será decidido.'; }
-    else if (phase === 'ended') { title = state.winner === 'Assassinos' ? 'OS ASSASSINOS VENCERAM.' : 'A CIDADE FOI SALVA.'; subtitle = last; }
-    else if (phase === 'lobby') { title = 'AGUARDANDO OS MORADORES.'; subtitle = 'Escaneie o QR Code para entrar. Qualquer jogador pode iniciar.'; }
-    byId('headline').textContent = title;
-    byId('subline').textContent = subtitle;
-    var rosterPlayers = state.players || [];
-    byId('roster').innerHTML = (state.players || []).map(function (player) {
-      var cls = (player.alive ? '' : 'dead') + (!firstRender && !player.alive && !prevDead[player.id] && prevIds[player.id] ? ' just-died' : '') + (!firstRender && !prevIds[player.id] ? ' just-joined' : '');
-      return '<div class="person ' + cls + '"><b>' + esc(player.name) + '</b><small>' + (player.alive ? 'VIVO' : 'ELIMINADO') + ' · ' + (player.connected ? 'CONECTADO' : 'DESCONECTADO') + '</small>' + (!player.alive ? '<div class="role">' + esc(player.role || 'PAPEL REVELADO') + '</div>' : '') + '</div>';
+    else if (phase === 'discussion') { title = 'QUEM ESTÁ MENTINDO?'; subtitle = state.lastNightSummary || 'A firma está reunida. Cada palavra pode ser uma pista.'; }
+    else if (phase === 'vote') { title = 'A FIRMA VAI JULGAR.'; subtitle = '⚖️ ' + (state.voted || 0) + ' de ' + (state.aliveCount || 0) + ' já votaram'; }
+    else if (phase === 'ended') { title = state.winner === 'Assassinos' ? 'OS ASSASSINOS VENCERAM.' : 'A FIRMA FOI SALVA.'; subtitle = last ? last.text : ''; }
+    else if (phase === 'lobby') { title = 'AGUARDANDO OS MORADORES.'; subtitle = players.length + ' na sala · escaneie o QR Code para entrar'; }
+    byId('headline').textContent = title; byId('subline').textContent = subtitle;
+
+    // eliminações (animação grande)
+    var newlyDead = firstRender ? [] : players.filter(function (p) { return !p.alive && prevIds[p.id] && !prevDead[p.id]; });
+    if (newlyDead.length && phase !== 'ended') {
+      var p = newlyDead[0], ac = p.character != null ? CAST[p.character].accent : '#f33';
+      setTimeout(function () { showFx('<div class="tv-death" style="--ac:' + ac + '"><div class="tdk">ELIMINADO</div><div class="tdav">' + (p.character != null ? avatarSVG(p.character) : '') + '<span>✖</span></div><h2>' + esc(p.name) + '</h2><p>' + (p.character != null ? esc(CAST[p.character].name) + ' · ' : '') + 'era <b>' + esc(p.role || '???') + '</b></p></div>', 'death', 5200); SFX.play('death'); }, phase !== prevPhase ? 3300 : 0);
+    } else if (newEvents.some(function (e) { return e.kind === 'save'; })) SFX.play('save');
+    else if (newEvents.some(function (e) { return e.kind === 'join'; })) SFX.play('join');
+
+    byId('roster').innerHTML = players.map(function (p) {
+      var ac = p.character != null ? CAST[p.character].accent : '#777', joined = !firstRender && !prevIds[p.id];
+      return '<div class="person ' + (p.alive ? '' : 'dead') + (joined ? ' just-joined' : '') + '" style="--ac:' + ac + '"><div class="pt">' + (p.character != null ? avatarSVG(p.character) : '<i>?</i>') + (p.alive ? '' : '<span class="pt-x">✖</span>') + '</div><div class="pi"><b>' + esc(p.name) + '</b><small>' + (p.character != null ? esc(CAST[p.character].name) : 'escolhendo...') + '</small>' + (!p.alive ? '<div class="role">' + esc(p.role || 'PAPEL REVELADO') + '</div>' : (phase === 'ended' && p.role ? '<div class="role ok">' + esc(p.role) + '</div>' : '')) + (p.connected ? '' : '<em>OFF</em>') + '</div></div>';
     }).join('');
-    var lastAt = events.length ? events[events.length - 1].at || 0 : 0;
-    byId('events').innerHTML = events.slice().reverse().map(function (event, i) {
-      return '<div class="event' + (!firstRender && (event.at || 0) > prevEventAt ? ' new' : '') + '">' + esc(event.text) + '</div>';
+    byId('events').innerHTML = events.slice().reverse().map(function (e) {
+      return '<div class="event k-' + (e.kind || 'info') + (!firstRender && e.at > prevEventAt ? ' new' : '') + '"><span>' + (ICON[e.kind] || '📰') + '</span>' + esc(e.text) + '</div>';
     }).join('') || '<p>Aguardando os primeiros acontecimentos...</p>';
-  
-    prevPhase = phase; prevEventAt = lastAt; firstRender = false;
-    prevDead = {}; prevIds = {};
-    rosterPlayers.forEach(function (p) { prevIds[p.id] = true; if (!p.alive) prevDead[p.id] = true; });
+
+    prevPhase = phase; firstRender = false; prevEventAt = last ? last.at : prevEventAt; prevDead = {}; prevIds = {};
+    players.forEach(function (p) { prevIds[p.id] = true; if (!p.alive) prevDead[p.id] = true; });
   }
 }());

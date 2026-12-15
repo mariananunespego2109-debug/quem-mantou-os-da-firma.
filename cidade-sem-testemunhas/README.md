@@ -27,3 +27,11 @@ As salas ficam na memória do processo. Se o serviço reiniciar, as partidas em 
 
 ## Deploy no Render (GitHub)
 `package.json`, `server.js` e a pasta `public/` precisam ficar na **raiz do repositório** (não dentro de outra pasta). Se estiverem em uma subpasta, defina **Root Directory** no Render com o nome dela. Ao subir pelo site do GitHub, arraste a pasta `public` inteira para manter a estrutura.
+
+## Novidades
+- Escolha de personagem no lobby (10 personagens, cada um só pode ser escolhido por uma pessoa).
+- Revelação de função estilo Among Us, com animação e som.
+- Chat da firma (só os vivos falam na discussão — mortos não falam) e canal secreto dos assassinos.
+- Efeitos sonoros sintetizados (botão 🔊 para silenciar) e animações de morte/vitória.
+- Sair da sala e voltar com o mesmo nome (a função e o personagem são mantidos). Jogar novamente ao fim da partida.
+- Para testar rápido: `PHASE_SCALE=0.2 npm start` encurta todas as fases.
