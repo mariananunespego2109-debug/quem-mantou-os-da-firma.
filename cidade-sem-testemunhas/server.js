@@ -31,9 +31,11 @@ const rooms = new Map();
 const randomId = (n = 5) => crypto.randomBytes(n).toString('hex');
 const makeCode = () => crypto.randomBytes(3).toString('hex').toUpperCase();
 const shuffle = list => { const a = [...list]; for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-const CAST_SIZE = 10;
+const CAST_SIZE = 15;
+const TUTORIAL_SLIDE_SECONDS = 11, TUTORIAL_SLIDES = 7;
 const isConnected = p => !!(p.socketId && io.sockets.sockets.get(p.socketId));
 const SCALE = Number(process.env.PHASE_SCALE) || 1; // só para testes
+const TUTORIAL_SECONDS = TUTORIAL_SLIDE_SECONDS * TUTORIAL_SLIDES * (Number(process.env.PHASE_SCALE) || 1);
 const PHASE_SECONDS = { night: 45*SCALE, discussion: 75*SCALE, vote: 30*SCALE };
 
 function publicBaseUrl(req) {
@@ -49,6 +51,7 @@ function roleSet(n) {
   if (n >= 7) roles.push('Guarda-costas');
   if (n >= 8) roles.push('Chantagista');
   if (n >= 9) roles.push('Falsificador');
+  if (n >= 11) roles.push('Assassino');
   while (roles.length < n) roles.push('Cidadão');
   return shuffle(roles);
 }
@@ -61,15 +64,16 @@ function publicState(room) {
     voted: room.phase==='vote' ? room.players.filter(p=>p.alive&&p.vote).length : 0, aliveCount: room.players.filter(p=>p.alive).length, lastTally: room.lastTally || null,
     events: room.events.slice(-16), deadline: room.deadline, winner: room.winner,
     minPlayers: 4, maxPlayers: room.maxPlayers, castSize: CAST_SIZE, canStart: room.phase === 'lobby' && room.players.length >= 4,
-    lastNightSummary: room.lastNightSummary || null
+    lastNightSummary: room.lastNightSummary || null, tutorialAt: room.phase==='tutorial' ? room.tutorialAt : null, tutorialSlides: TUTORIAL_SLIDES, tutorialSlideSeconds: TUTORIAL_SLIDE_SECONDS
   };
 }
 function emitState(room) { io.to(room.code).emit('state', publicState(room)); }
 function log(room, text, kind='info') { room.events.push({text,kind,at:Date.now()}); if(room.events.length>60) room.events.shift(); }
 function sendPrivate(player, data) { const s=io.sockets.sockets.get(player.socketId); if(s) s.emit('private',data); }
 function roleInfo(room, player) {
-  const partner = player.role === 'Assassino' ? room.players.find(p=>p.role==='Assassino'&&p.id!==player.id) : null;
-  return { type:'role', role:player.role, partner:partner?.name||null, partnerCharacter:partner?.character??null, alive:player.alive, round:room.round };
+  const partners = player.role === 'Assassino' ? room.players.filter(p=>p.role==='Assassino'&&p.id!==player.id) : [];
+  const partner = partners[0]||null;
+  return { type:'role', role:player.role, partner:partner?.name||null, partnerCharacter:partner?.character??null, partners:partners.map(p=>({id:p.id,name:p.name,character:p.character})), alive:player.alive, round:room.round };
 }
 function clearTimer(room) { if(room.timer) clearTimeout(room.timer); room.timer=null; }
 function setPhase(room, phase, seconds) {
@@ -114,12 +118,18 @@ function resolveVote(room) {
 function advancePhase(room, expected) {
   if(!rooms.has(room.code)||room.phase!==expected) return;
   room.timer=null;room.deadline=null;
-  if(expected==='night') resolveNight(room);
+  if(expected==='tutorial') beginGame(room);
+  else if(expected==='night') resolveNight(room);
   else if(expected==='discussion'){log(room,'O tempo de discussão terminou. A votação começou.');setPhase(room,'vote',PHASE_SECONDS.vote);}
   else if(expected==='vote') resolveVote(room);
 }
-function startGame(room) {
+function startGame(room, withTutorial) {
   if(room.phase!=='lobby'||room.players.length<4) return false;
+  if(withTutorial){ room.tutorialAt=Date.now(); log(room,'O tutorial vai começar na TV.','info'); setPhase(room,'tutorial',TUTORIAL_SECONDS); return true; }
+  return beginGame(room);
+}
+function beginGame(room) {
+  if(room.phase!=='lobby'&&room.phase!=='tutorial'||room.players.length<4) return false;
   const roles=roleSet(room.players.length);
   room.players.forEach((p,i)=>{p.role=roles[i];p.alive=true;p.vote=null;p.action=null;p.silenced=false;p.expertUses=2;p.usedForgery=false;});
   room.round=1;room.winner=null;room.lastNightSummary=null;room.lastTally=null;room.events=[];room.chat=[];
@@ -197,11 +207,12 @@ io.on('connection',socket=>{
     room.phase='lobby';room.round=0;room.winner=null;room.deadline=null;room.events=[];room.chat=[];room.lastTally=null;log(room,'Nova partida! Todos voltaram ao lobby.','join');
     room.players.forEach(x=>sendPrivate(x,{type:'reset'}));emitState(room);cb?.({ok:true});
   });
-  socket.on('start-game',(_,cb)=>{const room=getRoom(socket);if(!room||!getPlayer(room,socket))return cb?.({ok:false,error:'Entre em uma sala primeiro.'});if(room.players.length<4)return cb?.({ok:false,error:'São necessários pelo menos 4 jogadores.'});if(!startGame(room))return cb?.({ok:false,error:'A partida já começou.'});cb?.({ok:true});});
+  socket.on('skip-tutorial',(_,cb)=>{const room=getRoom(socket);if(!room||!getPlayer(room,socket)&&!socket.data.tv)return cb?.({ok:false,error:'Entre em uma sala primeiro.'});if(room.phase!=='tutorial')return cb?.({ok:false,error:'Não há tutorial em andamento.'});clearTimer(room);beginGame(room);cb?.({ok:true});});
+  socket.on('start-game',({tutorial}={},cb)=>{const room=getRoom(socket);if(!room||!getPlayer(room,socket))return cb?.({ok:false,error:'Entre em uma sala primeiro.'});if(room.players.length<4)return cb?.({ok:false,error:'São necessários pelo menos 4 jogadores.'});if(!startGame(room,!!tutorial))return cb?.({ok:false,error:'A partida já começou.'});cb?.({ok:true});});
   socket.on('player-action',({target}={},cb)=>{const room=getRoom(socket),p=getPlayer(room,socket);if(!p||!p.alive||room.phase!=='night')return cb?.({ok:false,error:'Ação indisponível agora.'});if(!['Assassino','Detetive','Médico','Perito','Guarda-costas','Chantagista','Falsificador'].includes(p.role))return cb?.({ok:false,error:'Seu personagem não possui ação noturna.'});if(p.role==='Falsificador'){if(p.usedForgery)return cb?.({ok:false,error:'Você já usou sua falsificação.'});p.usedForgery=true;log(room,'Uma evidência anônima foi plantada.','info');emitState(room);return cb?.({ok:true});}const t=room.players.find(x=>x.id===target&&x.alive);if(!t)return cb?.({ok:false,error:'Alvo inválido.'});if(p.role==='Assassino'&&t.role==='Assassino')return cb?.({ok:false,error:'Você não pode escolher seu parceiro.'});p.action={target};cb?.({ok:true});});
   socket.on('assassin-chat',({text}={},cb)=>{const room=getRoom(socket),p=getPlayer(room,socket);if(!p||!p.alive||p.role!=='Assassino')return cb?.({ok:false,error:'Canal restrito aos assassinos.'});const msg=String(text||'').trim().slice(0,300);if(!msg)return cb?.({ok:false,error:'Mensagem vazia.'});room.players.filter(x=>x.alive&&x.role==='Assassino').forEach(a=>sendPrivate(a,{type:'assassin-chat',from:p.name,text:msg,at:Date.now()}));cb?.({ok:true});});
   socket.on('vote',({target}={},cb)=>{const room=getRoom(socket),p=getPlayer(room,socket);if(!p||!p.alive||room.phase!=='vote')return cb?.({ok:false,error:'Votação indisponível.'});if(!room.players.some(x=>x.id===target&&x.alive))return cb?.({ok:false,error:'Alvo inválido.'});p.vote=target;cb?.({ok:true});});
-  socket.on('join-tv',({code}={},cb)=>{const room=rooms.get(String(code||'').trim().toUpperCase());if(!room)return cb?.({ok:false,error:'Sala não encontrada. Confira o código.'});socket.join(room.code);socket.data.tv=true;cb?.({ok:true,code:room.code,state:publicState(room)});});
+  socket.on('join-tv',({code}={},cb)=>{const room=rooms.get(String(code||'').trim().toUpperCase());if(!room)return cb?.({ok:false,error:'Sala não encontrada. Confira o código.'});socket.join(room.code);socket.data.tv=true;socket.data.room=room.code;cb?.({ok:true,code:room.code,state:publicState(room)});});
   socket.on('disconnect',()=>{const room=getRoom(socket);if(!room)return;const p=getPlayer(room,socket);if(p){log(room,p.name+' perdeu a conexão.','leave');emitState(room);}});
 });
 

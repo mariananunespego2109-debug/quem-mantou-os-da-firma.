@@ -35,3 +35,10 @@ As salas ficam na memória do processo. Se o serviço reiniciar, as partidas em 
 - Efeitos sonoros sintetizados (botão 🔊 para silenciar) e animações de morte/vitória.
 - Sair da sala e voltar com o mesmo nome (a função e o personagem são mantidos). Jogar novamente ao fim da partida.
 - Para testar rápido: `PHASE_SCALE=0.2 npm start` encurta todas as fases.
+
+## Versão 3
+- Até 15 jogadores (3 assassinos a partir de 11 jogadores).
+- Capa e 10 personagens recortados da arte da capa (`public/capa.jpg`, `public/personagens/`), mais 5 extras ilustrados. Sem nomes: cada jogador usa o próprio nome.
+- Tutorial na TV antes da partida (pode ser pulado na TV, com ENTER, ou por qualquer jogador no celular), ou iniciar direto sem tutorial.
+- Cena de morte impactante (flash, tremor, corte, sangue, caveira) com som.
+- Para trocar um personagem extra por arte própria, edite `public/characters.js` (campo `img`).

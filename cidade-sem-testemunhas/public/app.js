@@ -32,7 +32,7 @@
   function setErr(t) { $('error').textContent = t || ''; }
   function player(id) { return st && st.players.find(function (p) { return p.id === id; }); }
   function meP() { return player(me.playerId); }
-  function cname(i) { return i == null ? '' : CAST[i].name; }
+  function cname() { return ''; }
   function mini(p, cls) { return '<div class="mini ' + (cls || '') + '" style="--ac:' + (p.character != null ? CAST[p.character].accent : '#777') + '">' + (p.character != null ? avatarSVG(p.character) : '<span class="q">?</span>') + '</div>'; }
 
   /* ---------- sessão ---------- */
@@ -43,7 +43,7 @@
   /* ---------- views ---------- */
   function show(v) {
     view = v;
-    ['entry', 'lobby', 'game'].forEach(function (x) { $(x).hidden = x !== v; });
+    ['entry', 'lobby', 'game', 'tutorial'].forEach(function (x) { $(x).hidden = x !== v; });
     $('cover').hidden = v !== 'entry'; $('topbar').hidden = v === 'entry';
     $('roomTag').textContent = me.code ? 'SALA ' + me.code : '';
     window.scrollTo(0, 0);
@@ -117,13 +117,15 @@
     $('pickGrid').querySelectorAll('.pick').forEach(function (b) {
       b.onclick = async function () { var r = await call('pick-character', { index: +b.dataset.i }); if (!r || !r.ok) { SFX.play('error'); toast((r && r.error) || 'Erro', 'bad'); } else SFX.play('pick'); };
     });
-    $('pickHint').textContent = mine && mine.character != null ? 'Você é ' + cname(mine.character) + '. Toque em outro para trocar.' : 'Toque em um personagem livre. Quem não escolher recebe um sorteado.';
-    $('lobbyRoster').innerHTML = s.players.map(function (p) { return '<div class="person" style="--ac:' + (p.character != null ? CAST[p.character].accent : '#777') + '">' + mini(p) + '<div><b>' + esc(p.name) + '</b><small>' + (p.character != null ? esc(cname(p.character)) : 'escolhendo...') + (p.connected ? '' : ' · OFF') + '</small></div></div>'; }).join('');
+    $('pickHint').textContent = mine && mine.character != null ? 'Personagem escolhido! Toque em outro para trocar.' : 'Toque em um personagem livre. Quem não escolher recebe um sorteado.';
+    $('lobbyRoster').innerHTML = s.players.map(function (p) { return '<div class="person" style="--ac:' + (p.character != null ? CAST[p.character].accent : '#777') + '">' + mini(p) + '<div><b>' + esc(p.name) + '</b><small>' + (p.character != null ? 'pronto ✔' : 'escolhendo...') + (p.connected ? '' : ' · OFF') + '</small></div></div>'; }).join('');
     $('lobbyCount').textContent = s.players.length + '/' + s.maxPlayers + ' JOGADORES';
-    $('startBtn').disabled = !s.canStart;
+    $('startBtn').disabled = $('startNoTutBtn').disabled = !s.canStart;
     $('startHint').textContent = s.players.length < 4 ? 'Faltam ' + (4 - s.players.length) + ' jogador(es) para começar.' : 'Qualquer participante pode iniciar a partida.';
   }
-  $('startBtn').onclick = async function () { var r = await call('start-game', {}); if (!r || !r.ok) { SFX.play('error'); toast((r && r.error) || 'Não foi possível iniciar.', 'bad'); } };
+  function startGame(tut) { return async function () { var r = await call('start-game', { tutorial: tut }); if (!r || !r.ok) { SFX.play('error'); toast((r && r.error) || 'Não foi possível iniciar.', 'bad'); } }; }
+  $('startBtn').onclick = startGame(true); $('startNoTutBtn').onclick = startGame(false);
+  $('skipTutBtn').onclick = async function () { var r = await call('skip-tutorial', {}); if (!r || !r.ok) toast((r && r.error) || 'Erro', 'bad'); else SFX.play('click'); };
 
   /* ---------- chat ---------- */
   function addChat(m) {
@@ -143,7 +145,7 @@
   function showReveal(force) {
     var R = ROLES[me.role]; if (!R) return; var mp = meP(); me.revealed = true;
     var box = $('reveal'); box.hidden = false; box.className = 'reveal ' + (R.bad ? 'bad' : 'good'); box.style.setProperty('--rc', R.c);
-    var partner = me.partner ? '<div class="rv-partner"><small>SEU PARCEIRO</small>' + (me.partnerCharacter != null ? '<div class="mini big" style="--ac:' + CAST[me.partnerCharacter].accent + '">' + avatarSVG(me.partnerCharacter) + '</div>' : '') + '<b>' + esc(me.partner) + '</b></div>' : '';
+    var partner = (me.partners || []).map(function (q) { return '<div class="rv-partner"><small>SEU PARCEIRO</small>' + (q.character != null ? '<div class="mini big" style="--ac:' + CAST[q.character].accent + '">' + avatarSVG(q.character) + '</div>' : '') + '<b>' + esc(q.name) + '</b></div>'; }).join('');
     box.innerHTML = '<div class="rv-stars"></div>' +
       '<div class="rv-intro"><div class="rv-shh">SHHH…</div><div class="rv-sub">' + (force ? 'SUA FUNÇÃO' : 'A PARTIDA VAI COMEÇAR') + '</div></div>' +
       '<div class="rv-main"><div class="rv-team">' + (R.bad ? '⚠ VOCÊ É UM' : 'VOCÊ É UM(A)') + '</div><div class="rv-emoji">' + R.e + '</div><h1 class="rv-role">' + esc(me.role).toUpperCase() + '</h1><div class="rv-badge">' + (R.bad ? 'EQUIPE DOS ASSASSINOS' : 'EQUIPE DOS MORADORES') + '</div>' +
@@ -157,10 +159,7 @@
   /* ---------- efeitos de tela ---------- */
   function fx(html, cls, ms) { var f = $('fx'); f.className = 'fx ' + (cls || ''); f.innerHTML = html; f.hidden = false; f.onclick = function () { f.hidden = true; }; clearTimeout(fx.t); fx.t = setTimeout(function () { f.hidden = true; }, ms || 4500); }
   function confetti() { var h = ''; for (var i = 0; i < 70; i++) h += '<i style="left:' + Math.random() * 100 + '%;background:hsl(' + Math.random() * 360 + ',90%,60%);animation-delay:' + Math.random() * 1.2 + 's;animation-duration:' + (2 + Math.random() * 2) + 's"></i>'; return '<div class="confetti">' + h + '</div>'; }
-  function deathFx(p, mine) {
-    fx('<div class="df-card" style="--ac:' + (p.character != null ? CAST[p.character].accent : '#f33') + '"><div class="df-kicker">' + (mine ? 'VOCÊ FOI ELIMINADO' : 'ELIMINADO') + '</div><div class="df-av">' + (p.character != null ? avatarSVG(p.character) : '') + '<span class="df-x">✖</span></div><h2>' + esc(p.name) + '</h2><p>' + (p.role ? 'Era ' + esc(p.role) : '') + '</p>' + (mine ? '<small>Mortos não falam… mas ainda podem assistir.</small>' : '') + '</div>', 'death', 4200);
-    SFX.play('death'); vibe([400, 100, 400]);
-  }
+  function deathFx(p, mine) { fx(FX.deathHTML(p, mine), 'death', 5800); FX.quake(900); SFX.play('death'); vibe([500, 100, 500, 100, 900]); }
 
   /* ---------- jogo ---------- */
   function setPhaseTheme(s) { document.body.dataset.phase = s.phase; }
@@ -181,7 +180,7 @@
       $('actionTitle').textContent = (R.e + ' ' + R.verb);
       $('actionHint').textContent = R.how + (me.role === 'Assassino' ? ' Combinem no canal secreto.' : '');
       $('forgeBtn').hidden = !R.noTarget || me.forged; $('actionGrid').hidden = !!R.noTarget;
-      if (!R.noTarget) targetGrid('actionGrid', s.players.filter(function (p) { return p.alive && (p.id !== me.playerId || R.self) && !(me.role === 'Assassino' && p.id === me.partnerId); }), me.actionTarget, function (id) { pickAction(id); });
+      if (!R.noTarget) targetGrid('actionGrid', s.players.filter(function (p) { return p.alive && (p.id !== me.playerId || R.self) && !(me.role === 'Assassino' && (me.partners || []).some(function (q) { return q.id === p.id; })); }), me.actionTarget, function (id) { pickAction(id); });
     }
     // votação
     var canVote = s.phase === 'vote' && alive; $('voteActions').hidden = !canVote;
@@ -223,7 +222,7 @@
     // mudou de fase
     if (s.phase !== prevPhase) {
       if (prevPhase != null) { if (s.phase === 'night' && prevPhase !== 'lobby') SFX.play('night'); if (s.phase === 'discussion') SFX.play('day'); if (s.phase === 'vote') SFX.play('vote'); }
-      if (s.phase === 'lobby') { me.role = null; me.partner = null; me.revealed = false; me.actionTarget = null; me.vote = null; me.forged = false; }
+      if (s.phase === 'lobby') { me.role = null; me.partner = null; me.partners = []; me.revealed = false; me.actionTarget = null; me.vote = null; me.forged = false; }
       if (s.phase === 'night' || s.phase === 'discussion') { me.actionTarget = null; me.vote = null; }
       if (s.phase === 'vote') me.vote = null;
     }
@@ -231,14 +230,14 @@
     if (!first && s.phase !== 'ended' && newlyDead.length) { var meDead = newlyDead.filter(function (p) { return p.id === me.playerId; })[0]; deathFx(meDead || newlyDead[0], !!meDead); }
     if (s.phase === 'ended') { var key = s.code + ':' + s.round + ':' + s.winner; if (endKey !== key) { endKey = key; var good = (s.winner === 'Moradores') !== !!(ROLES[me.role] && ROLES[me.role].bad); setTimeout(function () { fx('<div class="end-fx ' + (good ? 'win' : 'lose') + '"><div>' + (good ? '🏆' : '💀') + '</div><h1>' + (good ? 'VITÓRIA!' : 'DERROTA') + '</h1><p>' + (s.winner === 'Assassinos' ? 'Os assassinos dominaram a firma.' : 'Os assassinos foram descobertos.') + '</p></div>' + (good ? confetti() : ''), good ? 'win' : 'lose', 5000); SFX.play(good ? 'win' : 'lose'); }, 900); } }
     prevPhase = s.phase; prevEventAt = last; prevAlive = mp ? mp.alive : null; prevAliveMap = {}; s.players.forEach(function (p) { prevAliveMap[p.id] = p.alive; });
-    if (s.phase === 'lobby') { if (view !== 'lobby') show('lobby'); renderLobby(s); }
+    if (s.phase === 'tutorial') { if (view !== 'tutorial') { show('tutorial'); SFX.play('start'); } updateTut(); }
+    else if (s.phase === 'lobby') { if (view !== 'lobby') show('lobby'); renderLobby(s); }
     else { if (view !== 'game') show('game'); renderGame(s); }
   }
   socket.on('state', onState);
   socket.on('private', function (d) {
     if (d.type === 'role') {
-      me.role = d.role; me.partner = d.partner; me.partnerCharacter = d.partnerCharacter;
-      if (st) { var pp = st.players.find(function (p) { return p.name === d.partner; }); me.partnerId = pp && pp.id; }
+      me.role = d.role; me.partner = d.partner; me.partnerCharacter = d.partnerCharacter; me.partners = d.partners || [];
       $('secretMessages').innerHTML = '';
       if (!me.revealed && d.round === 1) { show('game'); showReveal(false); }
       if (st) renderGame(st);
@@ -247,9 +246,17 @@
     else if (d.type === 'result' || d.type === 'notice') { var n = $('privateResult'); n.hidden = false; n.innerHTML = '<b>' + (d.type === 'result' ? '🔎 RESULTADO SECRETO' : '⚠ AVISO') + '</b><br>' + esc(d.text); SFX.play('save'); vibe(120); }
   });
 
+  function updateTut() {
+    if (!st || st.phase !== 'tutorial' || !st.tutorialAt) return;
+    var n = st.tutorialSlides, idx = Math.min(n - 1, Math.floor((Date.now() - st.tutorialAt) / (st.tutorialSlideSeconds * 1000))), sl = FX.TUTORIAL[idx];
+    if (!sl) return; $('tutIco').textContent = sl.i; $('tutTitle').textContent = sl.t;
+    var d = ''; for (var k = 0; k < n; k++) d += '<i class="' + (k < idx ? 'done' : k === idx ? 'on' : '') + '"></i>'; $('tutDots').innerHTML = d;
+  }
+
   /* ---------- relógio ---------- */
   var lastTick = null, CIRC = 2 * Math.PI * 44;
   setInterval(function () {
+    if (view === 'tutorial') updateTut();
     if (!st || !st.deadline) { $('timer').textContent = '--'; $('ringFg').style.strokeDashoffset = 0; return; }
     var left = Math.max(0, (st.deadline - Date.now()) / 1000), sec = Math.ceil(left);
     $('timer').textContent = sec + 's';

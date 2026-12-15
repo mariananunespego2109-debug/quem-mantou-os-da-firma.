@@ -51,6 +51,16 @@
     var c = byId('curtain'); byId('curtainKicker').textContent = kicker; byId('curtainTitle').textContent = title;
     c.classList.remove('play'); void c.offsetWidth; c.classList.add('play'); clearTimeout(curtainTimer); curtainTimer = setTimeout(function () { c.classList.remove('play'); }, 3300);
   }
+  var tutAt = null, tutN = 7, tutSec = 11, tutIdx = -1;
+  function drawTut() {
+    if (!tutAt) return; var el = Date.now() - tutAt, idx = Math.min(tutN - 1, Math.floor(el / (tutSec * 1000))), sl = FX.TUTORIAL[idx]; if (!sl) return;
+    if (idx !== tutIdx) { tutIdx = idx; byId('tutCard').innerHTML = '<div class="tut-ico">' + sl.i + '</div><div class="tut-title">' + sl.t + '</div><div class="tut-body">' + sl.h + '</div>'; var d = ''; for (var k = 0; k < tutN; k++) d += '<i class="' + (k < idx ? 'done' : k === idx ? 'on' : '') + '"></i>'; byId('tutDots').innerHTML = d; SFX.play('pop'); }
+    byId('tutBar').style.transform = 'scaleX(' + (((el % (tutSec * 1000)) / (tutSec * 1000))) + ')';
+  }
+  setInterval(function () { if (tutAt) drawTut(); }, 250);
+  function skipTut() { socket.emit('skip-tutorial', {}, function () {}); }
+  byId('tutSkip').addEventListener('click', skipTut);
+  document.addEventListener('keydown', function (e) { if (tutAt && (e.key === 'Enter' || e.key === 'Escape' || e.keyCode === 13)) skipTut(); });
   function showFx(html, cls, ms) { var f = byId('tvFx'); f.className = 'tvfx ' + (cls || ''); f.innerHTML = html; f.hidden = false; clearTimeout(fxTimer); fxTimer = setTimeout(function () { f.hidden = true; }, ms || 4500); }
   function confetti() { var h = ''; for (var i = 0; i < 120; i++) h += '<i style="left:' + Math.random() * 100 + '%;background:hsl(' + Math.random() * 360 + ',90%,60%);animation-delay:' + Math.random() * 1.5 + 's;animation-duration:' + (2.2 + Math.random() * 2.5) + 's"></i>'; return '<div class="confetti">' + h + '</div>'; }
 
@@ -75,7 +85,7 @@
       phaseTotal = currentDeadline ? Math.max(1000, currentDeadline - Date.now()) : 0;
       document.body.setAttribute('data-phase', phase);
       if (!firstRender) {
-        if (prevPhase === 'lobby' && phase === 'night') { playCurtain('A PARTIDA COMEÇOU', 'CONFIRA SUA FUNÇÃO NO CELULAR'); SFX.play('start'); }
+        if ((prevPhase === 'lobby' || prevPhase === 'tutorial') && phase === 'night') { playCurtain('A PARTIDA COMEÇOU', 'CONFIRA SUA FUNÇÃO NO CELULAR'); SFX.play('start'); }
         else if (CURTAIN[phase]) {
           var t = CURTAIN[phase][1] || (state.winner === 'Assassinos' ? 'OS ASSASSINOS VENCERAM.' : 'A FIRMA FOI SALVA.'); playCurtain(CURTAIN[phase][0], t);
           SFX.play({ night: 'night', discussion: 'day', vote: 'vote', ended: state.winner === 'Assassinos' ? 'lose' : 'win' }[phase]);
@@ -84,6 +94,7 @@
         if (phase === 'lobby') byId('tvChat').innerHTML = '';
       }
     }
+    var tut = byId('tutorial'); tut.hidden = phase !== 'tutorial'; tutAt = phase === 'tutorial' ? state.tutorialAt : null; tutN = state.tutorialSlides || 7; tutSec = state.tutorialSlideSeconds || 11; tutIdx = -1; if (phase === 'tutorial') drawTut();
     if (phase === 'night') { title = 'TODOS ESTÃO DORMINDO...'; subtitle = 'Alguém está escolhendo sua próxima vítima.'; }
     else if (phase === 'discussion') { title = 'QUEM ESTÁ MENTINDO?'; subtitle = state.lastNightSummary || 'A firma está reunida. Cada palavra pode ser uma pista.'; }
     else if (phase === 'vote') { title = 'A FIRMA VAI JULGAR.'; subtitle = '⚖️ ' + (state.voted || 0) + ' de ' + (state.aliveCount || 0) + ' já votaram'; }
@@ -94,14 +105,15 @@
     // eliminações (animação grande)
     var newlyDead = firstRender ? [] : players.filter(function (p) { return !p.alive && prevIds[p.id] && !prevDead[p.id]; });
     if (newlyDead.length && phase !== 'ended') {
-      var p = newlyDead[0], ac = p.character != null ? CAST[p.character].accent : '#f33';
-      setTimeout(function () { showFx('<div class="tv-death" style="--ac:' + ac + '"><div class="tdk">ELIMINADO</div><div class="tdav">' + (p.character != null ? avatarSVG(p.character) : '') + '<span>✖</span></div><h2>' + esc(p.name) + '</h2><p>' + (p.character != null ? esc(CAST[p.character].name) + ' · ' : '') + 'era <b>' + esc(p.role || '???') + '</b></p></div>', 'death', 5200); SFX.play('death'); }, phase !== prevPhase ? 3300 : 0);
+      var p = newlyDead[0];
+      setTimeout(function () { showFx(FX.deathHTML(p, false), 'death', 6200); FX.quake(900); SFX.play('death'); }, phase !== prevPhase ? 3300 : 0);
     } else if (newEvents.some(function (e) { return e.kind === 'save'; })) SFX.play('save');
     else if (newEvents.some(function (e) { return e.kind === 'join'; })) SFX.play('join');
 
+    byId('roster').setAttribute('data-n', players.length);
     byId('roster').innerHTML = players.map(function (p) {
       var ac = p.character != null ? CAST[p.character].accent : '#777', joined = !firstRender && !prevIds[p.id];
-      return '<div class="person ' + (p.alive ? '' : 'dead') + (joined ? ' just-joined' : '') + '" style="--ac:' + ac + '"><div class="pt">' + (p.character != null ? avatarSVG(p.character) : '<i>?</i>') + (p.alive ? '' : '<span class="pt-x">✖</span>') + '</div><div class="pi"><b>' + esc(p.name) + '</b><small>' + (p.character != null ? esc(CAST[p.character].name) : 'escolhendo...') + '</small>' + (!p.alive ? '<div class="role">' + esc(p.role || 'PAPEL REVELADO') + '</div>' : (phase === 'ended' && p.role ? '<div class="role ok">' + esc(p.role) + '</div>' : '')) + (p.connected ? '' : '<em>OFF</em>') + '</div></div>';
+      return '<div class="person ' + (p.alive ? '' : 'dead') + (joined ? ' just-joined' : '') + '" style="--ac:' + ac + '"><div class="pt">' + (p.character != null ? avatarSVG(p.character) : '<i>?</i>') + (p.alive ? '' : '<span class="pt-x">✖</span>') + '</div><div class="pi"><b>' + esc(p.name) + '</b><small>' + (p.character != null ? '' : 'escolhendo...') + '</small>' + (!p.alive ? '<div class="role">' + esc(p.role || 'PAPEL REVELADO') + '</div>' : (phase === 'ended' && p.role ? '<div class="role ok">' + esc(p.role) + '</div>' : '')) + (p.connected ? '' : '<em>OFF</em>') + '</div></div>';
     }).join('');
     byId('events').innerHTML = events.slice().reverse().map(function (e) {
       return '<div class="event k-' + (e.kind || 'info') + (!firstRender && e.at > prevEventAt ? ' new' : '') + '"><span>' + (ICON[e.kind] || '📰') + '</span>' + esc(e.text) + '</div>';

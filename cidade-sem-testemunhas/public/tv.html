@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090609"><title>Quem Matou os da Firma? · Tela da TV</title>
-<link rel="stylesheet" href="/tv.css">
+<link rel="stylesheet" href="/tv.css"><link rel="stylesheet" href="/fx.css">
 </head>
 <body>
 <div class="noise"></div>
 <div class="scene" id="scene" aria-hidden="true"><div class="stars"></div><div class="fog fog1"></div><div class="fog fog2"></div><div class="skyline"></div><div class="spot"></div><div class="vignette"></div></div>
 <button id="soundBtn" class="soundbtn" hidden>🔈 CLIQUE PARA ATIVAR O SOM</button>
 <div id="tvFx" class="tvfx" hidden></div>
+<section id="tutorial" class="tut" hidden><div class="tut-head">COMO JOGAR</div><div class="tut-card" id="tutCard"></div><div class="tut-dots" id="tutDots"></div><div class="tut-bar"><i id="tutBar"></i></div><button class="tut-skip" id="tutSkip">⏭ PULAR TUTORIAL</button><div class="tut-hint">Pressione ENTER ou clique em PULAR para começar agora · qualquer jogador também pode pular pelo celular</div></section>
 <div class="curtain" id="curtain" aria-hidden="true"><div class="curtain-kicker" id="curtainKicker"></div><div class="curtain-title" id="curtainTitle"></div></div>
 <main id="connect" class="connect">
   <div class="kicker">MISTÉRIO NA FIRMA · TRANSMISSÃO UNIVERSAL</div>
-  <h1>QUEM <span>MATOU</span><br>OS DA FIRMA?</h1>
-  <p class="subtitle">TELA DA FIRMA</p><div class="cast" id="cast"></div>
+  <h1 class="sr">Quem matou os da firma?</h1>
+  <div class="tv-cover"><img src="/capa.jpg" alt="Quem matou os da firma?"></div><p class="subtitle">TELA DA FIRMA</p>
   <label for="roomCode">CÓDIGO DA PARTIDA</label>
   <input id="roomCode" maxlength="6" autocomplete="off" placeholder="ABC123">
   <button id="connectBtn">CONECTAR À CIDADE</button>
@@ -32,5 +33,5 @@
   </section>
   <footer><span>AS FUNÇÕES DOS VIVOS PERMANECEM EM SEGREDO</span><span>TRANSMISSÃO UNIVERSAL</span></footer>
 </section>
-<script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script>renderCast(document.getElementById("cast"))</script><script src="/sfx.js"></script><script src="/tv.js"></script>
+<script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script src="/fx.js"></script><script src="/sfx.js"></script><script src="/tv.js"></script>
 </body></html>

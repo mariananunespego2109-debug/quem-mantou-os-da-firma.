@@ -34,7 +34,14 @@
     start: function () { for (var i = 0; i < 14; i++) noise({ t: i * .13, d: .12, v: .12 + i * .012, lp: 900 + i * 90 }); tone({ f: 60, t: 1.8, d: .6, type: 'sine', v: .4, slide: 30 }); },
     revealBad: function () { noise({ d: .9, v: .5, lp: 500 }); tone({ f: 90, d: 1.2, type: 'sawtooth', v: .25, slide: 40 }); tone({ f: 233, t: .05, d: 1, type: 'square', v: .08, slide: 220 }); tone({ f: 247, t: .05, d: 1, type: 'square', v: .08, slide: 233 }); },
     revealGood: function () { noise({ d: .5, v: .25, lp: 900 }); [392, 494, 587, 784].forEach(function (f, i) { tone({ f: f, t: .08 + i * .1, d: .5, type: 'triangle', v: .16 }); }); tone({ f: 98, d: .6, v: .3, slide: 60 }); },
-    death: function () { noise({ d: .35, v: .5, lp: 1800 }); tone({ f: 420, d: .9, type: 'sawtooth', v: .22, slide: 45 }); tone({ f: 70, t: .05, d: .7, v: .5, slide: 30 }); tone({ f: 210, t: .25, d: .8, type: 'square', v: .06, slide: 80 }); },
+    death: function () {
+      noise({ d: .3, v: .6, lp: 2500 }); tone({ f: 70, d: .8, v: .6, slide: 28 });                 // impacto
+      noise({ t: .85, d: .22, v: .5, hp: 3500 }); tone({ f: 1800, t: .85, d: .2, type: 'sawtooth', v: .12, slide: 300 });      // corte
+      tone({ f: 420, t: .95, d: .9, type: 'sawtooth', v: .2, slide: 45 }); noise({ t: 1.0, d: .5, v: .35, lp: 700 });         // queda
+      tone({ f: 55, t: 1.2, d: .5, v: .55, slide: 25 });
+      tone({ f: 80, t: 1.9, d: .12, v: .4 }); tone({ f: 80, t: 2.15, d: .12, v: .35 });                                       // batimentos
+      tone({ f: 1000, t: 2.6, d: 1.6, type: 'sine', v: .08, attack: .02 });                                                   // linha reta
+    },
     save: function () { [660, 880, 1320].forEach(function (f, i) { tone({ f: f, t: i * .09, d: .35, type: 'sine', v: .15 }); }); },
     silence: function () { tone({ f: 600, d: .6, type: 'sawtooth', v: .1, slide: 60 }); },
     night: function () { tone({ f: 110, d: 1.8, type: 'sine', v: .22, attack: .5 }); tone({ f: 165, d: 1.8, type: 'sine', v: .12, attack: .6 }); tone({ f: 880, t: .6, d: .5, type: 'sine', v: .05, slide: 700 }); },

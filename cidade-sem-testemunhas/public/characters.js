@@ -1,18 +1,16 @@
 /* Elenco do jogo — edite aqui nomes e visuais. Retratos em SVG (estilo ilustração realista). */
 (function () {
   var INK = '#120a0e', uid = 0;
-  var CAST = [
-    { name: 'Xaulin Matador de Porco', skin: '#b27a54', hair: 'fade', hc: '#17110f', stache: true, outfit: 'leather', c1: '#1c1c22', c2: '#d6322b', accent: '#ff4d4d' },
-    { name: 'Leca Perereca',           skin: '#e6b896', hair: 'longstraight', hc: '#2a1a12', outfit: 'tank', c1: '#0f9f9a', c2: '#e9d27a', accent: '#19d3c5' },
-    { name: 'Cu Sujo',                 skin: '#6f4630', hair: 'cap', hc: '#111', cap: '#1f3b57', outfit: 'hoodie', c1: '#f2b01e', c2: '#ffffff', accent: '#ffc02e' },
-    { name: 'Cu Limpo',                skin: '#e9c4a2', hair: 'fade', hc: '#3a2418', stache: true, outfit: 'polo', c1: '#1f6fd1', c2: '#f4f4f4', accent: '#3d9bff' },
-    { name: 'Jacintoleite',            skin: '#b67b52', hair: 'fade', hc: '#17110f', stache: true, outfit: 'denim', c1: '#4d79b5', c2: '#f2f2f2', accent: '#7ec8ff' },
-    { name: 'Janja',                   skin: '#8b5a3f', hair: 'curlylong', hc: '#120a08', glasses: true, outfit: 'blazerblouse', c1: '#9b1b4b', c2: '#f6e7ef', accent: '#ff3d9a' },
-    { name: 'Lula',                    skin: '#b67b52', hair: 'fade', hc: '#262626', beard: true, glasses: true, outfit: 'turtle', c1: '#43357a', c2: '#43357a', accent: '#9b7bff' },
-    { name: 'Vorcaro',                 skin: '#c99468', hair: 'curlytop', hc: '#120a08', stache: true, outfit: 'suit', c1: '#14284b', c2: '#c9a227', accent: '#f1c40f' },
-    { name: 'Bolsonaro',               skin: '#c18a62', hair: 'fade', hc: '#1c130f', stache: true, outfit: 'shirtvest', c1: '#2f5d3a', c2: '#f1f1ea', accent: '#38d66b' },
-    { name: 'Master',                  skin: '#dcae8c', hair: 'longwavy', hc: '#33201a', outfit: 'bomber', c1: '#e8590c', c2: '#222222', accent: '#ff8a1f' }
-  ];
+  // 0–9: recortes da capa (public/personagens/pNN.jpg). 10–14: extras ilustrados.
+  // Para trocar um extra por arte própria, basta colocar "img: '/personagens/p11.jpg'" no personagem.
+  var IMGS = ['#ff4d4d', '#ff9a3d', '#ffd23a', '#52e08a', '#3dd6d0', '#4aa8ff', '#9b7bff', '#ff5fb0', '#c8ff4a', '#ff7a5c'];
+  var CAST = IMGS.map(function (ac, k) { return { img: '/personagens/p' + (k < 9 ? '0' : '') + (k + 1) + '.jpg', accent: ac }; }).concat([
+    { skin: '#c99468', hair: 'bob', hc: '#17110f', outfit: 'blazerblouse', c1: '#3b3b46', c2: '#e8e8ee', accent: '#ff6b6b', tone: true },
+    { skin: '#b67b52', hair: 'fade', hc: '#a8a8a8', beard: true, bc: '#9a9a9a', glasses: true, outfit: 'suit', c1: '#26303f', c2: '#a3202f', accent: '#b8b8ff', tone: true },
+    { skin: '#6f4630', hair: 'bald', hc: '#111', beard: true, bc: '#17110f', outfit: 'bomber', c1: '#3a2a22', c2: '#c0392b', accent: '#ffb347', tone: true },
+    { skin: '#8b5a3f', hair: 'afro', hc: '#120a08', outfit: 'hoodie', c1: '#c0392b', c2: '#ffffff', accent: '#ff8fa3', tone: true },
+    { skin: '#e6b896', hair: 'ponytail', hc: '#5a3a22', outfit: 'denim', c1: '#4d79b5', c2: '#f2f2f2', accent: '#7ee8c7', tone: true }
+  ]);
 
   function shade(hex, amt) { // amt -1..1
     var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -57,6 +55,9 @@
 
   function hairBack(c) {
     var h = c.hc;
+    if (c.hair === 'bob') return P('M47 72 C43 30 62 22 80 22 C100 22 117 30 113 72 L113 114 Q96 120 80 115 Q64 120 47 114Z', h);
+    if (c.hair === 'afro') { var a = ''; [[80,40,36],[46,56,18],[114,56,18],[38,78,12],[122,78,12],[60,24,20],[100,24,20]].forEach(function (q) { a += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '" fill="' + h + '"/>'; }); return a; }
+    if (c.hair === 'ponytail') return P('M106 56 C146 52 152 122 118 148 C130 112 118 92 104 84Z', h);
     if (c.hair === 'longstraight') return P('M46 76 C40 30 62 20 80 20 C100 20 120 30 114 76 L120 156 L40 156Z', h);
     if (c.hair === 'longwavy') return P('M46 76 C40 30 62 20 80 20 C100 20 120 30 114 76 C122 100 112 130 122 156 L40 156 C48 130 38 100 46 76Z', h);
     if (c.hair === 'curlylong') { var t = ''; [[44,60,16],[40,84,15],[44,108,14],[116,60,16],[120,84,15],[116,108,14],[80,38,30]].forEach(function (a) { t += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + a[2] + '" fill="' + h + '"/>'; }); return t; }
@@ -67,6 +68,9 @@
     switch (c.hair) {
       case 'fade': return P('M51 66 C48 34 64 26 80 26 C96 26 112 34 109 66 C106 54 100 47 80 47 C60 47 54 54 51 66Z', h) + P('M52 66 C52 58 54 54 56 52 L56 70Z', shade(h, .08)) + '<path d="M62 34 Q80 28 98 36" stroke="' + hl + '" stroke-width="2" fill="none" opacity=".5"/>';
       case 'cap': return P('M49 64 C48 30 66 24 80 24 C96 24 112 30 111 64 Z', c.cap) + P('M46 62 Q80 52 118 64 L114 71 Q82 62 48 70Z', shade(c.cap, -.25)) + '<path d="M58 36 Q80 28 102 38" stroke="rgba(255,255,255,.2)" stroke-width="2" fill="none"/>';
+      case 'bob': case 'ponytail': return P('M51 70 C50 36 64 28 80 28 C98 28 111 38 109 70 C100 50 90 44 78 44 C66 44 56 52 51 70Z', h) + '<path d="M64 34 Q82 28 100 38" stroke="' + hl + '" stroke-width="2" fill="none" opacity=".45"/>';
+      case 'afro': return P('M50 62 C48 30 64 20 80 20 C96 20 112 30 110 62 C100 46 90 42 80 42 C70 42 60 46 50 62Z', h);
+      case 'bald': return '<path d="M62 40 Q80 30 98 40" stroke="rgba(255,255,255,.25)" stroke-width="3" fill="none"/>';
       case 'longstraight': return P('M51 70 C50 38 64 30 80 30 C98 30 111 40 109 70 C100 52 90 46 78 46 C66 46 56 54 51 70Z', h) + '<path d="M66 36 Q82 30 100 40" stroke="' + hl + '" stroke-width="2" fill="none" opacity=".45"/>';
       case 'longwavy': return P('M50 74 C48 38 64 28 80 28 C98 28 112 38 110 74 C100 48 86 40 70 46 C60 50 54 58 50 74Z', h) + '<path d="M62 34 Q82 28 102 38" stroke="' + hl + '" stroke-width="2" fill="none" opacity=".45"/>';
       case 'curlylong': { var t = ''; [[56,38,14],[70,28,15],[88,28,15],[104,38,14],[48,56,10],[112,56,10]].forEach(function (a) { t += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + a[2] + '" fill="' + h + '"/>'; }); return t; }
@@ -77,8 +81,9 @@
 
   function avatarSVG(i, opts) {
     var c = CAST[i % CAST.length]; if (!c) return ''; opts = opts || {};
+    if (c.img) return '<svg viewBox="0 0 160 200" role="img" aria-label="Personagem ' + (i + 1) + '" xmlns="http://www.w3.org/2000/svg"><image href="' + c.img + '" width="160" height="200" preserveAspectRatio="xMidYMid slice"/></svg>';
     var id = 'g' + (++uid), skin = c.skin, sk2 = shade(skin, -.22), sk3 = shade(skin, .15);
-    var s = '<svg viewBox="0 0 160 200" role="img" aria-label="' + c.name + '" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">';
+    var s = '<svg viewBox="0 0 160 200" role="img" aria-label="Personagem ' + (i + 1) + '" style="' + (c.tone ? 'filter:grayscale(1) sepia(1) hue-rotate(-38deg) saturate(2.6) contrast(1.15) brightness(.95)' : '') + '" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">';
     s += '<defs><linearGradient id="' + id + 's" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>' +
       '<radialGradient id="' + id + 'h" cx=".4" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
     s += hairBack(c);
@@ -88,30 +93,25 @@
     s += '<ellipse cx="51" cy="78" rx="5.5" ry="10" fill="' + sk2 + '"/><ellipse cx="109" cy="78" rx="5.5" ry="10" fill="' + sk2 + '"/>';
     var face = 'M52 64 C52 42 64 34 80 34 C96 34 108 42 108 64 L108 84 C108 102 96 116 80 120 C64 116 52 102 52 84Z';
     s += P(face, skin) + P(face, 'url(#' + id + 's)') + P(face, 'url(#' + id + 'h)');
-    if (c.beard) s += P('M52 78 C52 108 64 122 80 124 C96 122 108 108 108 78 C104 94 96 98 80 98 C64 98 56 94 52 78Z', c.hc, 'opacity=".95"');
+    if (c.beard) s += P('M52 78 C52 108 64 122 80 124 C96 122 108 108 108 78 C104 94 96 98 80 98 C64 98 56 94 52 78Z', c.bc || c.hc, 'opacity=".95"');
     // olhos sérios
     s += '<g><path d="M58 76 Q66 70 75 76 Q66 80 58 76Z" fill="#f4eee8"/><path d="M85 76 Q94 70 102 76 Q94 80 85 76Z" fill="#f4eee8"/>' +
       '<circle class="eye" cx="67" cy="76" r="3" fill="#1b0f0b"/><circle class="eye" cx="93" cy="76" r="3" fill="#1b0f0b"/><circle cx="68" cy="75" r="1" fill="#fff"/><circle cx="94" cy="75" r="1" fill="#fff"/>' +
       '<path d="M58 76 Q66 71 75 76 M85 76 Q94 71 102 76" stroke="' + INK + '" stroke-width="1.6" fill="none"/></g>';
     s += '<path d="M56 66 Q66 61 77 66 M83 66 Q94 61 104 66" stroke="' + shade(c.hc === '#111' ? '#222' : c.hc, -.1) + '" stroke-width="3.6" fill="none"/>';
     s += '<path d="M80 78 L77 94 Q80 97 84 94" stroke="' + sk2 + '" stroke-width="2.2" fill="none"/>';
-    if (c.glasses) s += '<g fill="rgba(180,220,255,.12)" stroke="' + (c.name === 'Janja' ? '#d4a24a' : '#1b1b1b') + '" stroke-width="2.4"><rect x="55" y="68" width="24" height="17" rx="6"/><rect x="82" y="68" width="24" height="17" rx="6"/><path d="M79 74 H82"/></g>';
+    if (c.glasses) s += '<g fill="rgba(180,220,255,.12)" stroke="' + '#1b1b1b' + '" stroke-width="2.4"><rect x="55" y="68" width="24" height="17" rx="6"/><rect x="82" y="68" width="24" height="17" rx="6"/><path d="M79 74 H82"/></g>';
     if (c.stache) s += P('M64 100 Q72 93 80 98 Q88 93 96 100 Q88 104 80 101 Q72 104 64 100Z', c.hc);
-    if (c.beard) s += P('M66 102 Q80 96 94 102 Q88 106 80 104 Q72 106 66 102Z', shade(c.hc, .1));
+    if (c.beard) s += P('M66 102 Q80 96 94 102 Q88 106 80 104 Q72 106 66 102Z', shade(c.bc || c.hc, .1));
     s += '<path d="M71 107 Q80 109 89 107" stroke="' + (c.beard ? '#0d0707' : shade(skin, -.5)) + '" stroke-width="2.4" fill="none"/>';
     s += hairFront(c);
-    if (c.outfit === 'tank' || c.name === 'Leca Perereca') s += '<path d="M66 134 Q80 150 94 134" stroke="' + c.c2 + '" stroke-width="1.6" fill="none"/>';
+    if (c.outfit === 'tank') s += '<path d="M66 134 Q80 150 94 134" stroke="' + c.c2 + '" stroke-width="1.6" fill="none"/>';
     s += '</svg>';
     return s;
   }
 
   function portrait(i, cls) { var c = CAST[i]; return '<div class="portrait ' + (cls || '') + '" style="--ac:' + c.accent + '">' + avatarSVG(i) + '</div>'; }
 
-  window.renderCast = function (el) {
-    if (!el) return;
-    el.innerHTML = CAST.map(function (c, i) {
-      return '<figure class="cast-card" style="--i:' + i + ';--ac:' + c.accent + '"><div class="cast-art">' + avatarSVG(i) + '</div><figcaption>' + c.name + '</figcaption></figure>';
-    }).join('');
-  };
+  window.renderCast = function () {};
   window.CAST = CAST; window.avatarSVG = avatarSVG; window.portrait = portrait;
 })();
