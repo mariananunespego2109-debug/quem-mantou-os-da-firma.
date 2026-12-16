@@ -45,7 +45,7 @@
     return '<button class="item ' + (it.suspicious ? 'sus' : '') + '" data-uid="' + it.uid + '"><span class="ie">' + it.emoji + '</span><b>' + esc(it.name) + '</b><small>' + esc(it.desc) + '</small>' + (it.suspicious ? '<em>⚠ SUSPEITO</em>' : '') + (extra || '') + '</button>';
   }
   function renderMissions() {
-    var S = G.sync, box = $('tabMissions'); if (!S) { box.innerHTML = ''; return; }
+    return; var S = G.sync, box = $('tabMissions');
     var done = S.missions.filter(function (m) { return m.done; }).length;
     box.innerHTML = '<div class="folder-h"><span>📁 DOSSIÊ CONFIDENCIAL</span><b>' + done + '/' + S.missions.length + '</b></div><p class="hint">Só você vê isto. Cumpra sem levantar suspeita: cada missão vale pontos no ranking final.</p>' +
       S.missions.map(function (m, i) {
@@ -124,8 +124,6 @@
   }
   function badges() {
     var S = G.sync; if (!S) return;
-    var pend = S.missions.filter(function (m) { return !m.done; }).length;
-    $('bdgM').hidden = !pend; $('bdgM').textContent = pend;
     var n = S.offers.length; $('bdgA').hidden = !n; $('bdgA').textContent = n;
   }
   function renderAll() { renderMissions(); renderInv(); if (!(G.flow && G.flow.respond && !G.sync.offers.length)) renderActs(); badges(); }

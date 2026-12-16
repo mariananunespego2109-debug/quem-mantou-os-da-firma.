@@ -39,7 +39,7 @@
   var pp = function (i, cls, style) { return '<div class="pp ' + (cls || '') + '" style="--ac:' + CAST[i].accent + ';' + (style || '') + '">' + avatarSVG(i) + '</div>'; };
   var at = function (l, t, w) { return 'position:absolute;left:' + l + '%;top:' + t + '%;width:' + w + '%;'; };
   function scene(n) {
-    var s = '';
+    var s = ''; if (n >= 3) n++; // cena de missões removida
     if (n === 0) { // história
       s = '<div class="sc sc0"><img class="bgimg" src="/capa.jpg" alt=""><div class="shade"></div><div class="lns"><p style="--d:.4s">🏢 23h47. A festa da <b>Firma</b> acabou em silêncio.</p><p style="--d:2.6s">🔪 Alguém trancou as portas.</p><p style="--d:4.8s">🕵️ E <b>um de vocês</b> não é quem diz ser.</p></div></div>';
     } else if (n === 1) { // entrar
@@ -65,12 +65,11 @@
     { i: '📖', t: 'A HISTÓRIA', h: '<p>A festa da <b>Firma</b> virou cena de crime.</p><p class="r">🔪 Há assassinos escondidos entre vocês.</p><p class="g">🕵️ Descubra quem antes que seja tarde.</p>' },
     { i: '📱', t: '1. ENTRAR NA PARTIDA', h: '<p>Escaneie o <b>QR Code</b> com o celular e digite seu nome.</p><p>Escolha o <b>personagem</b> que será você. Cada um é único!</p><p class="s">Saiu sem querer? Volte com o mesmo nome.</p>' },
     { i: '🎭', t: '2. SEU PAPEL SECRETO', h: '<p>Ao iniciar, cada um vê sua <b>função</b> no celular.</p><p class="r">🔪 <b>Assassinos</b> (1 ou 2) conhecem um ao outro.</p><p class="g">🏙️ <b>Moradores</b> têm poderes como Detetive e Médico.</p>' },
-    { i: '📁', t: '3. MISSÕES SECRETAS', h: '<p>Todo mundo recebe <b>missões privadas</b>: roubar, trocar, entregar, fazer alguém dizer uma palavra…</p><p class="r">Assassinos têm missões exclusivas.</p><p class="s">Cumprir missões dá pontos.</p>' },
-    { i: '🎒', t: '4. OBJETOS E TROCAS', h: '<p>Chaves, bilhetes, fotos, documentos e <b>pistas</b> ficam no seu <b>inventário</b>.</p><p>Examine, entregue, troque ou roube. <b>Objetos 🔪 suspeitos</b> incriminam!</p>' },
-    { i: '🖐️', t: '5. AÇÕES', h: '<p>Na aba <b>AÇÕES</b> do celular: roubar, trocar, entregar, investigar e acusar.</p><p>São <b>2 ações por fase</b>, e tudo acontece em tempo real.</p>' },
-    { i: '🔎', t: '6. INVESTIGAR', h: '<p><b>Investigar</b> mostra o que alguém carrega, sem ele saber.</p><p class="r">Cuidado: assassinos podem <b>plantar</b> provas em inocentes.</p>' },
-    { i: '👉', t: '7. ACUSAÇÕES E VOTO', h: '<p>Na discussão, <b>acuse</b> em público (1 por rodada).</p><p>Depois, todos <b>votam</b>. Mais votado é eliminado e tem a função revelada.</p><p class="r">💀 Mortos não falam.</p>' },
-    { i: '🏆', t: '8. COMO VENCER', h: '<p class="g">🏙️ <b>Moradores:</b> eliminem todos os assassinos.</p><p class="r">🔪 <b>Assassinos:</b> igualem ou superem os moradores.</p><p class="s">Com 2 assassinos, ambos precisam ser descobertos.</p>' }
+    { i: '🎒', t: '3. OBJETOS E TROCAS', h: '<p>Chaves, bilhetes, fotos, documentos e <b>pistas</b> ficam no seu <b>inventário</b>.</p><p>Examine, entregue, troque ou roube. <b>Objetos 🔪 suspeitos</b> incriminam!</p>' },
+    { i: '🖐️', t: '4. AÇÕES', h: '<p>Na aba <b>AÇÕES</b> do celular: roubar, trocar, entregar, investigar e acusar.</p><p>São <b>2 ações por fase</b>, e tudo acontece em tempo real.</p>' },
+    { i: '🔎', t: '5. INVESTIGAR', h: '<p><b>Investigar</b> mostra o que alguém carrega, sem ele saber.</p><p class="r">Cuidado: assassinos podem <b>plantar</b> provas em inocentes.</p>' },
+    { i: '👉', t: '6. ACUSAÇÕES E VOTO', h: '<p>Na discussão, <b>acuse</b> em público (1 por rodada).</p><p>Depois, todos <b>votam</b>. Mais votado é eliminado e tem a função revelada.</p><p class="r">💀 Mortos não falam.</p>' },
+    { i: '🏆', t: '7. COMO VENCER', h: '<p class="g">🏙️ <b>Moradores:</b> eliminem todos os assassinos.</p><p class="r">🔪 <b>Assassinos:</b> igualem ou superem os moradores.</p><p class="s">Com 2 assassinos, ambos precisam ser descobertos.</p>' }
   ];
   window.FX = { deathHTML: deathHTML, quake: quake, deathQuakes: deathQuakes, scene: scene, TUTORIAL: TUTORIAL };
 })();

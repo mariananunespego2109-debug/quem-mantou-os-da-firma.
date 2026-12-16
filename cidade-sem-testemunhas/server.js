@@ -33,7 +33,7 @@ const makeCode = () => crypto.randomBytes(3).toString('hex').toUpperCase();
 const shuffle = list => { const a = [...list]; for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const CAST_SIZE = 18;
 const MAX_PLAYERS = 15;
-const TUTORIAL_SLIDE_SECONDS = 9, TUTORIAL_SLIDES = 9;
+const TUTORIAL_SLIDE_SECONDS = 9, TUTORIAL_SLIDES = 8;
 const isConnected = p => !!(p.socketId && io.sockets.sockets.get(p.socketId));
 const SCALE = Number(process.env.PHASE_SCALE) || 1; // só para testes
 const TUTORIAL_SECONDS = TUTORIAL_SLIDE_SECONDS * TUTORIAL_SLIDES * (Number(process.env.PHASE_SCALE) || 1);
@@ -132,10 +132,6 @@ function dealItemsAndMissions(room) {
     p.items = types.map(t => makeItem(room, t));
     if (p.role === 'Assassino') p.items.push(makeItem(room, Math.random() < .5 ? 'faca' : 'luva'));
     p.ap = 2; p.score = 0; p.missions = [];
-  });
-  room.players.forEach(p => {
-    const taken = new Set(), n = p.role === 'Assassino' ? 3 : 2;
-    for (let i = 0; i < n; i++) p.missions.push(genMission(room, p, taken));
   });
 }
 function sendSync(room, p) {

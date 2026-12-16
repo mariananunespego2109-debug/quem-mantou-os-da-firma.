@@ -46,7 +46,6 @@ As salas ficam na memória do processo. Se o serviço reiniciar, as partidas em 
 ## Versão 4 — Missões, objetos e investigação
 
 - **1 ou 2 assassinos**: escolhido no lobby (2 exigem 6+ jogadores). Com 2, eles se conhecem, precisam escolher a *mesma vítima* e os moradores só vencem quando os dois caem.
-- **Missões secretas** (privadas, sorteadas a cada partida): roubar, trocar, entregar, fazer alguém entregar, dizer uma palavra, investigar sem ser notado, gestos/ações físicas. Assassinos têm missões exclusivas (ex.: incriminar um inocente plantando 🔪/🧤).
 - **Objetos e inventário** (chaves, bilhetes, fotos, documentos, objetos pessoais, pistas, itens misteriosos). Cada objeto tem um segredo que só o dono vê ao verificar. Pistas 🧩 revelam um inocente.
 - **Ações** (aba AÇÕES): roubar (65%), trocar (com aceite), entregar, investigar, acusar (público, 1 por rodada). 2 ações por fase.
 - **Tutorial**: na TV, 9 cenas animadas; no celular, tutorial interativo (botão ❓) que se aprende tocando.
