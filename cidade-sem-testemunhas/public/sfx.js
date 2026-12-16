@@ -35,12 +35,21 @@
     revealBad: function () { noise({ d: .9, v: .5, lp: 500 }); tone({ f: 90, d: 1.2, type: 'sawtooth', v: .25, slide: 40 }); tone({ f: 233, t: .05, d: 1, type: 'square', v: .08, slide: 220 }); tone({ f: 247, t: .05, d: 1, type: 'square', v: .08, slide: 233 }); },
     revealGood: function () { noise({ d: .5, v: .25, lp: 900 }); [392, 494, 587, 784].forEach(function (f, i) { tone({ f: f, t: .08 + i * .1, d: .5, type: 'triangle', v: .16 }); }); tone({ f: 98, d: .6, v: .3, slide: 60 }); },
     death: function () {
-      noise({ d: .3, v: .6, lp: 2500 }); tone({ f: 70, d: .8, v: .6, slide: 28 });                 // impacto
-      noise({ t: .85, d: .22, v: .5, hp: 3500 }); tone({ f: 1800, t: .85, d: .2, type: 'sawtooth', v: .12, slide: 300 });      // corte
-      tone({ f: 420, t: .95, d: .9, type: 'sawtooth', v: .2, slide: 45 }); noise({ t: 1.0, d: .5, v: .35, lp: 700 });         // queda
-      tone({ f: 55, t: 1.2, d: .5, v: .55, slide: 25 });
-      tone({ f: 80, t: 1.9, d: .12, v: .4 }); tone({ f: 80, t: 2.15, d: .12, v: .35 });                                       // batimentos
-      tone({ f: 1000, t: 2.6, d: 1.6, type: 'sine', v: .08, attack: .02 });                                                   // linha reta
+      // 0-1s: tensão (batimentos acelerando + subida)
+      [0, .35, .6, .8, .95].forEach(function (t, i) { tone({ f: 62, t: t, d: .14, v: .35 + i * .06, slide: 40 }); });
+      tone({ f: 140, d: 1, type: 'sawtooth', v: .1, slide: 900, attack: .8 }); noise({ d: 1, v: .12, hp: 1200 });
+      // 1.0 e 1.2: dois cortes
+      noise({ t: 1.0, d: .2, v: .55, hp: 3500 }); tone({ f: 2200, t: 1.0, d: .18, type: 'sawtooth', v: .14, slide: 300 });
+      noise({ t: 1.2, d: .2, v: .55, hp: 3500 }); tone({ f: 2000, t: 1.2, d: .18, type: 'sawtooth', v: .14, slide: 250 });
+      // 1.45: estilhaço + impacto grave
+      noise({ t: 1.45, d: .5, v: .7, hp: 2500 }); noise({ t: 1.45, d: 1.2, v: .6, lp: 1200 }); tone({ f: 90, t: 1.45, d: 1.6, v: .8, slide: 22 });
+      for (var i = 0; i < 6; i++) tone({ f: 2500 + i * 700, t: 1.5 + i * .05, d: .12, type: 'triangle', v: .08, slide: 900 });
+      // 1.8: caveira (stinger) / 2.7: carimbo
+      tone({ f: 233, t: 1.8, d: 1.2, type: 'sawtooth', v: .22, slide: 200 }); tone({ f: 247, t: 1.8, d: 1.2, type: 'sawtooth', v: .18, slide: 210 });
+      noise({ t: 2.7, d: .25, v: .6, lp: 600 }); tone({ f: 70, t: 2.7, d: .4, v: .6, slide: 30 });
+      // batimentos fracos e linha reta
+      tone({ f: 70, t: 3.4, d: .14, v: .35 }); tone({ f: 70, t: 3.8, d: .14, v: .25 }); tone({ f: 70, t: 4.4, d: .14, v: .15 });
+      tone({ f: 1000, t: 4.9, d: 2.8, type: 'sine', v: .09, attack: .02 });
     },
     save: function () { [660, 880, 1320].forEach(function (f, i) { tone({ f: f, t: i * .09, d: .35, type: 'sine', v: .15 }); }); },
     silence: function () { tone({ f: 600, d: .6, type: 'sawtooth', v: .1, slide: 60 }); },

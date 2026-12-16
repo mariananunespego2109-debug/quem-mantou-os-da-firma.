@@ -13,6 +13,23 @@
   ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { SFX.unlock(); setTimeout(checkSound, 200); }); });
   setInterval(checkSound, 1500);
 
+  var introEl = byId('intro'), introVid = byId('introVid'), introUi = introEl.querySelector('.intro-ui'), introDone = false;
+  function endIntro() {
+    if (introDone) return; introDone = true; introEl.classList.add('out'); try { introVid.pause(); } catch (e) {}
+    setTimeout(function () { introEl.hidden = true; }, 850);
+  }
+  function playIntro() {
+    if (introDone || !introEl.hidden) return;
+    introEl.hidden = false; introEl.classList.remove('out'); introUi.classList.add('show'); setTimeout(function () { introUi.classList.remove('show'); }, 5000);
+    introVid.muted = SFX.isMuted(); introVid.currentTime = 0;
+    var p = introVid.play();
+    if (p && p.catch) p.catch(function () { introVid.muted = true; introVid.play().catch(endIntro); byId('introSound').hidden = false; introUi.classList.add('show'); });
+  }
+  introVid.addEventListener('ended', endIntro); introVid.addEventListener('error', endIntro);
+  byId('introSkip').addEventListener('click', function (e) { e.stopPropagation(); endIntro(); });
+  byId('introSound').addEventListener('click', function (e) { e.stopPropagation(); introVid.muted = false; byId('introSound').hidden = true; });
+  document.addEventListener('keydown', function (e) { if (!introDone && !introEl.hidden && (e.key === 'Enter' || e.key === 'Escape' || e.keyCode === 13)) endIntro(); });
+
   function connectTV() {
     SFX.unlock();
     var code = byId('roomCode').value.replace(/\s+/g, '').toUpperCase();
@@ -22,6 +39,7 @@
       if (!result || !result.ok) { byId('error').textContent = (result && result.error) || 'Não foi possível conectar.'; return; }
       connectedRoom = result.code; byId('connect').hidden = true; byId('broadcast').hidden = false; byId('roomLabel').textContent = result.code;
       render(result.state); loadJoinQr(result.code); checkSound();
+      if (result.state && result.state.phase === 'lobby') playIntro();
     });
   }
   socket.on('state', function (state) {
@@ -54,7 +72,7 @@
   var tutAt = null, tutN = 7, tutSec = 11, tutIdx = -1;
   function drawTut() {
     if (!tutAt) return; var el = Date.now() - tutAt, idx = Math.min(tutN - 1, Math.floor(el / (tutSec * 1000))), sl = FX.TUTORIAL[idx]; if (!sl) return;
-    if (idx !== tutIdx) { tutIdx = idx; byId('tutCard').innerHTML = '<div class="tut-ico">' + sl.i + '</div><div class="tut-title">' + sl.t + '</div><div class="tut-body">' + sl.h + '</div>'; var d = ''; for (var k = 0; k < tutN; k++) d += '<i class="' + (k < idx ? 'done' : k === idx ? 'on' : '') + '"></i>'; byId('tutDots').innerHTML = d; SFX.play('pop'); }
+    if (idx !== tutIdx) { tutIdx = idx; byId('tutCard').innerHTML = '<div class="tut-stage">' + FX.scene(idx) + '</div><div class="tut-text"><div class="tut-ico">' + sl.i + '</div><div class="tut-title">' + sl.t + '</div><div class="tut-body">' + sl.h + '</div></div>'; var d = ''; for (var k = 0; k < tutN; k++) d += '<i class="' + (k < idx ? 'done' : k === idx ? 'on' : '') + '"></i>'; byId('tutDots').innerHTML = d; SFX.play('pop'); }
     byId('tutBar').style.transform = 'scaleX(' + (((el % (tutSec * 1000)) / (tutSec * 1000))) + ')';
   }
   setInterval(function () { if (tutAt) drawTut(); }, 250);
@@ -106,7 +124,7 @@
     var newlyDead = firstRender ? [] : players.filter(function (p) { return !p.alive && prevIds[p.id] && !prevDead[p.id]; });
     if (newlyDead.length && phase !== 'ended') {
       var p = newlyDead[0];
-      setTimeout(function () { showFx(FX.deathHTML(p, false), 'death', 6200); FX.quake(900); SFX.play('death'); }, phase !== prevPhase ? 3300 : 0);
+      setTimeout(function () { showFx(FX.deathHTML(p, false), 'death', 8500); FX.deathQuakes(); SFX.play('death'); }, phase !== prevPhase ? 3300 : 0);
     } else if (newEvents.some(function (e) { return e.kind === 'save'; })) SFX.play('save');
     else if (newEvents.some(function (e) { return e.kind === 'join'; })) SFX.play('join');
 

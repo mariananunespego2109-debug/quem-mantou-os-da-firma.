@@ -159,7 +159,7 @@
   /* ---------- efeitos de tela ---------- */
   function fx(html, cls, ms) { var f = $('fx'); f.className = 'fx ' + (cls || ''); f.innerHTML = html; f.hidden = false; f.onclick = function () { f.hidden = true; }; clearTimeout(fx.t); fx.t = setTimeout(function () { f.hidden = true; }, ms || 4500); }
   function confetti() { var h = ''; for (var i = 0; i < 70; i++) h += '<i style="left:' + Math.random() * 100 + '%;background:hsl(' + Math.random() * 360 + ',90%,60%);animation-delay:' + Math.random() * 1.2 + 's;animation-duration:' + (2 + Math.random() * 2) + 's"></i>'; return '<div class="confetti">' + h + '</div>'; }
-  function deathFx(p, mine) { fx(FX.deathHTML(p, mine), 'death', 5800); FX.quake(900); SFX.play('death'); vibe([500, 100, 500, 100, 900]); }
+  function deathFx(p, mine) { fx(FX.deathHTML(p, mine), 'death', 8500); FX.deathQuakes(); SFX.play('death'); vibe([200,100,200,100,900,200,300]); }
 
   /* ---------- jogo ---------- */
   function setPhaseTheme(s) { document.body.dataset.phase = s.phase; }
