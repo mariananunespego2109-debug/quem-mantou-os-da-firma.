@@ -9,7 +9,10 @@
     { skin: '#b67b52', hair: 'fade', hc: '#a8a8a8', beard: true, bc: '#9a9a9a', glasses: true, outfit: 'suit', c1: '#26303f', c2: '#a3202f', accent: '#b8b8ff', tone: true },
     { skin: '#6f4630', hair: 'bald', hc: '#111', beard: true, bc: '#17110f', outfit: 'bomber', c1: '#3a2a22', c2: '#c0392b', accent: '#ffb347', tone: true },
     { skin: '#8b5a3f', hair: 'afro', hc: '#120a08', outfit: 'hoodie', c1: '#c0392b', c2: '#ffffff', accent: '#ff8fa3', tone: true },
-    { skin: '#e6b896', hair: 'ponytail', hc: '#5a3a22', outfit: 'denim', c1: '#4d79b5', c2: '#f2f2f2', accent: '#7ee8c7', tone: true }
+    { skin: '#e6b896', hair: 'ponytail', hc: '#5a3a22', outfit: 'denim', c1: '#4d79b5', c2: '#f2f2f2', accent: '#7ee8c7', tone: true },
+    { img: '/personagens/p15.jpg', accent: '#ff8a5c' },
+    { img: '/personagens/p16.jpg', accent: '#ffd23a' },
+    { img: '/personagens/p17.jpg', accent: '#c58bff' }
   ]);
 
   function shade(hex, amt) { // amt -1..1

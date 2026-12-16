@@ -21,6 +21,7 @@
     ended: { t: 'FIM DE JOGO', title: 'CASO ENCERRADO', help: '' }
   };
 
+  window.CST = { socket: socket, call: function () { return call.apply(null, arguments); }, toast: function () { return toast.apply(null, arguments); }, esc: function (s) { return esc(s); }, mini: function (p, c) { return mini(p, c); }, vibe: function (p) { vibe(p); }, state: function () { return st; }, me: function () { return me; }, player: function (id) { return player(id); }, isGame: function () { return view === 'game'; } };
   var me = { playerId: null, code: null, name: null, role: null, partner: null, partnerCharacter: null, revealed: false, actionTarget: null, vote: null, forged: false };
   var prevAliveMap = {}, st = null, prevPhase = null, prevEventAt = null, prevAlive = null, endKey = null, view = 'entry', joining = false;
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
@@ -45,7 +46,8 @@
     view = v;
     ['entry', 'lobby', 'game', 'tutorial'].forEach(function (x) { $(x).hidden = x !== v; });
     $('cover').hidden = v !== 'entry'; $('topbar').hidden = v === 'entry';
-    $('roomTag').textContent = me.code ? 'SALA ' + me.code : '';
+    $('roomTag').textContent = me.code ? 'SALA ' + me.code : ''; $('dock').hidden = v !== 'game';
+    document.dispatchEvent(new CustomEvent('cst-view', { detail: v }));
     window.scrollTo(0, 0);
   }
   function resetLocal(msg) {
@@ -233,9 +235,11 @@
     if (s.phase === 'tutorial') { if (view !== 'tutorial') { show('tutorial'); SFX.play('start'); } updateTut(); }
     else if (s.phase === 'lobby') { if (view !== 'lobby') show('lobby'); renderLobby(s); }
     else { if (view !== 'game') show('game'); renderGame(s); }
+    document.dispatchEvent(new CustomEvent('cst-state', { detail: s }));
   }
   socket.on('state', onState);
   socket.on('private', function (d) {
+    document.dispatchEvent(new CustomEvent('cst-private', { detail: d }));
     if (d.type === 'role') {
       me.role = d.role; me.partner = d.partner; me.partnerCharacter = d.partnerCharacter; me.partners = d.partners || [];
       $('secretMessages').innerHTML = '';
@@ -243,6 +247,7 @@
       if (st) renderGame(st);
     } else if (d.type === 'reset') { me.role = null; me.revealed = false; }
     else if (d.type === 'assassin-chat') { $('secretMessages').insertAdjacentHTML('beforeend', '<div class="msg"><div class="bubble"><b>' + esc(d.from) + '</b>' + esc(d.text) + '</div></div>'); $('secretMessages').scrollTop = 9999; SFX.play('pop'); }
+    else if (d.type === 'sync' || d.type === 'mission-done') { /* tratado em game2.js */ }
     else if (d.type === 'result' || d.type === 'notice') { var n = $('privateResult'); n.hidden = false; n.innerHTML = '<b>' + (d.type === 'result' ? '🔎 RESULTADO SECRETO' : '⚠ AVISO') + '</b><br>' + esc(d.text); SFX.play('save'); vibe(120); }
   });
 

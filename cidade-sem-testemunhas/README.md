@@ -42,3 +42,14 @@ As salas ficam na memória do processo. Se o serviço reiniciar, as partidas em 
 - Tutorial na TV antes da partida (pode ser pulado na TV, com ENTER, ou por qualquer jogador no celular), ou iniciar direto sem tutorial.
 - Cena de morte impactante (flash, tremor, corte, sangue, caveira) com som.
 - Para trocar um personagem extra por arte própria, edite `public/characters.js` (campo `img`).
+
+## Versão 4 — Missões, objetos e investigação
+
+- **1 ou 2 assassinos**: escolhido no lobby (2 exigem 6+ jogadores). Com 2, eles se conhecem, precisam escolher a *mesma vítima* e os moradores só vencem quando os dois caem.
+- **Missões secretas** (privadas, sorteadas a cada partida): roubar, trocar, entregar, fazer alguém entregar, dizer uma palavra, investigar sem ser notado, gestos/ações físicas. Assassinos têm missões exclusivas (ex.: incriminar um inocente plantando 🔪/🧤).
+- **Objetos e inventário** (chaves, bilhetes, fotos, documentos, objetos pessoais, pistas, itens misteriosos). Cada objeto tem um segredo que só o dono vê ao verificar. Pistas 🧩 revelam um inocente.
+- **Ações** (aba AÇÕES): roubar (65%), trocar (com aceite), entregar, investigar, acusar (público, 1 por rodada). 2 ações por fase.
+- **Tutorial**: na TV, 9 cenas animadas; no celular, tutorial interativo (botão ❓) que se aprende tocando.
+- **Abertura em vídeo** na TV (`public/media/intro.mp4`) ao conectar na sala, com botão de pular.
+- 18 personagens para escolher (jogo continua com até 15 jogadores).
+- Privacidade: `state` público nunca contém itens/missões; tudo privado vai pelo evento `private` só para o dono.

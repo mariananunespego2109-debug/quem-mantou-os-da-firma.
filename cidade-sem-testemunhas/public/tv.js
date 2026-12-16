@@ -4,7 +4,7 @@
   var connectedRoom = null, qrRequestFor = null, currentDeadline = null, phaseTotal = 0, curtainTimer = null, fxTimer = null;
   var prevPhase = null, prevDead = {}, prevIds = {}, prevEventAt = 0, firstRender = true, lastTick = null;
   var CURTAIN = { night: ['A NOITE CAI', 'TODOS ESTÃO DORMINDO...'], discussion: ['AMANHECEU', 'QUEM ESTÁ MENTINDO?'], vote: ['HORA DO JULGAMENTO', 'A FIRMA VAI JULGAR.'], ended: ['FIM DE JOGO', null] };
-  var ICON = { death: '💀', save: '🛡️', silence: '🤐', vote: '⚖️', win: '🏆', start: '🌙', join: '👋', leave: '🚪', info: '📰' };
+  var ICON = { death: '💀', save: '🛡️', silence: '🤐', vote: '⚖️', win: '🏆', start: '🌙', join: '👋', leave: '🚪', info: '📰', mission: '📁', accuse: '👉' };
 
   byId('connectBtn').addEventListener('click', connectTV);
   byId('roomCode').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.keyCode === 13) connectTV(); });
@@ -69,7 +69,7 @@
     var c = byId('curtain'); byId('curtainKicker').textContent = kicker; byId('curtainTitle').textContent = title;
     c.classList.remove('play'); void c.offsetWidth; c.classList.add('play'); clearTimeout(curtainTimer); curtainTimer = setTimeout(function () { c.classList.remove('play'); }, 3300);
   }
-  var tutAt = null, tutN = 7, tutSec = 11, tutIdx = -1;
+  var tutAt = null, tutN = 9, tutSec = 9, tutIdx = -1;
   function drawTut() {
     if (!tutAt) return; var el = Date.now() - tutAt, idx = Math.min(tutN - 1, Math.floor(el / (tutSec * 1000))), sl = FX.TUTORIAL[idx]; if (!sl) return;
     if (idx !== tutIdx) { tutIdx = idx; byId('tutCard').innerHTML = '<div class="tut-stage">' + FX.scene(idx) + '</div><div class="tut-text"><div class="tut-ico">' + sl.i + '</div><div class="tut-title">' + sl.t + '</div><div class="tut-body">' + sl.h + '</div></div>'; var d = ''; for (var k = 0; k < tutN; k++) d += '<i class="' + (k < idx ? 'done' : k === idx ? 'on' : '') + '"></i>'; byId('tutDots').innerHTML = d; SFX.play('pop'); }
@@ -112,7 +112,7 @@
         if (phase === 'lobby') byId('tvChat').innerHTML = '';
       }
     }
-    var tut = byId('tutorial'); tut.hidden = phase !== 'tutorial'; tutAt = phase === 'tutorial' ? state.tutorialAt : null; tutN = state.tutorialSlides || 7; tutSec = state.tutorialSlideSeconds || 11; tutIdx = -1; if (phase === 'tutorial') drawTut();
+    var tut = byId('tutorial'); tut.hidden = phase !== 'tutorial'; tutAt = phase === 'tutorial' ? state.tutorialAt : null; tutN = state.tutorialSlides || 9; tutSec = state.tutorialSlideSeconds || 9; tutIdx = -1; if (phase === 'tutorial') drawTut();
     if (phase === 'night') { title = 'TODOS ESTÃO DORMINDO...'; subtitle = 'Alguém está escolhendo sua próxima vítima.'; }
     else if (phase === 'discussion') { title = 'QUEM ESTÁ MENTINDO?'; subtitle = state.lastNightSummary || 'A firma está reunida. Cada palavra pode ser uma pista.'; }
     else if (phase === 'vote') { title = 'A FIRMA VAI JULGAR.'; subtitle = '⚖️ ' + (state.voted || 0) + ' de ' + (state.aliveCount || 0) + ' já votaram'; }
@@ -128,6 +128,10 @@
     } else if (newEvents.some(function (e) { return e.kind === 'save'; })) SFX.play('save');
     else if (newEvents.some(function (e) { return e.kind === 'join'; })) SFX.play('join');
 
+    var chip = byId('assChip'); if (chip) chip.innerHTML = '🔪 <b>' + (state.assassins || 1) + '</b> ASSASSINO' + ((state.assassins || 1) > 1 ? 'S' : '') + ' · 📁 MISSÕES SECRETAS';
+    var acc = newEvents.filter(function (e) { return e.kind === 'accuse'; })[0];
+    if (acc) { var ab = byId('accBanner'); ab.innerHTML = '<span>👉</span> ' + esc(acc.text); ab.hidden = false; ab.classList.remove('go'); void ab.offsetWidth; ab.classList.add('go'); SFX.play('vote'); setTimeout(function () { ab.hidden = true; }, 4600); }
+    else if (newEvents.some(function (e) { return e.kind === 'mission'; })) SFX.play('save');
     byId('roster').setAttribute('data-n', players.length);
     byId('roster').innerHTML = players.map(function (p) {
       var ac = p.character != null ? CAST[p.character].accent : '#777', joined = !firstRender && !prevIds[p.id];

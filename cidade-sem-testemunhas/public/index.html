@@ -1,10 +1,10 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0710"><title>Quem Matou os da Firma?</title><meta property="og:title" content="Quem Matou os da Firma?"><meta property="og:image" content="/capa.jpg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/fx.css"></head>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0710"><title>Quem Matou os da Firma?</title><meta property="og:title" content="Quem Matou os da Firma?"><meta property="og:image" content="/capa.jpg"><link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/fx.css"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/game2.css"></head>
 <body data-phase="lobby">
 <div class="bg"><div class="stars"></div><div class="rays"></div><div class="pulse"></div></div><div class="grain"></div>
 
 <div class="topbar" id="topbar" hidden>
   <div class="brand">QUEM <b>MATOU</b> OS DA FIRMA?</div>
-  <div class="tb-right"><span class="roomtag" id="roomTag"></span><button class="icon-btn" id="muteBtn" aria-label="Som">🔊</button><button class="icon-btn leave" id="leaveBtn">Sair</button></div>
+  <div class="tb-right"><span class="roomtag" id="roomTag"></span><button class="icon-btn" id="helpBtn" aria-label="Tutorial">❓</button><button class="icon-btn" id="muteBtn" aria-label="Som">🔊</button><button class="icon-btn leave" id="leaveBtn">Sair</button></div>
 </div>
 
 <header id="cover"><h1 class="sr">Quem matou os da firma?</h1><div class="cover-wrap"><img class="cover-img" src="/capa.jpg" alt="Quem matou os da firma? Um grupo. Um crime. Muitos suspeitos." fetchpriority="high"><div class="cover-drip"></div></div><p class="sub">Ninguém é inocente até que se prove o contrário.</p></header>
@@ -28,11 +28,13 @@
   <div class="join-qr"><h3>CONVIDE OS JOGADORES</h3><img id="roomQr" alt="QR Code da sala"><a id="joinLink" target="_blank" rel="noopener">Link de entrada</a></div>
   <a id="tvLink" class="tv-link" target="_blank" rel="noopener">📺 ABRIR TELA DA TV</a>
   <div class="chatbox"><h3 class="sec">CONVERSA</h3><div id="lobbyChat" class="chat"></div><div class="chatrow"><input id="lobbyChatInput" maxlength="200" placeholder="Diga algo..."><button id="lobbyChatSend">Enviar</button></div></div>
+  <div class="cfg"><h3 class="sec">🔪 QUANTOS ASSASSINOS?</h3><div class="seg" id="assSeg"><button data-n="1"><b>1</b> ASSASSINO</button><button data-n="2"><b>2</b> ASSASSINOS</button></div><p class="hint" id="assHint"></p></div>
+  <button class="ghost" id="lobbyTutBtn">❓ VER TUTORIAL INTERATIVO</button>
   <button class="primary big" id="startBtn">▶ INICIAR COM TUTORIAL</button><button class="ghost" id="startNoTutBtn">⏭ INICIAR SEM TUTORIAL</button><p id="startHint" class="hint"></p>
 </section>
 
 <section class="panel tutorial" id="tutorial" hidden>
-  <div class="eyebrow">TUTORIAL</div><div class="tut-ico" id="tutIco">📺</div><h2 id="tutTitle">OLHE PARA A TV</h2><p class="hint">O tutorial está passando na tela da TV. Quando todos estiverem prontos, pule para começar a partida.</p>
+  <div class="eyebrow">TUTORIAL</div><div class="tut-ico" id="tutIco">📺</div><h2 id="tutTitle">OLHE PARA A TV</h2><p class="hint">O tutorial está passando na tela da TV. Quer treinar com as mãos? Faça o tutorial interativo aqui no celular. Quando todos estiverem prontos, pule para começar.</p><button class="ghost" id="tutPlayBtn">🎮 TUTORIAL INTERATIVO</button>
   <div class="tut-dots" id="tutDots"></div><button class="primary big" id="skipTutBtn">⏭ PULAR TUTORIAL</button>
 </section>
 
@@ -42,6 +44,7 @@
     <div class="ph-text"><div class="eyebrow" id="phaseLabel"></div><h2 id="phaseTitle"></h2><p class="hint" id="phaseHelp"></p></div>
     <div class="ring"><svg viewBox="0 0 100 100"><circle class="r-bg" cx="50" cy="50" r="44"/><circle class="r-fg" id="ringFg" cx="50" cy="50" r="44"/></svg><span id="timer">--</span></div>
   </div>
+  <div id="tabCase" class="tabp">
   <div id="privateResult" class="notice" hidden></div>
   <div id="playerActions" hidden><h3 class="sec" id="actionTitle">AÇÃO DA NOITE</h3><p class="hint" id="actionHint"></p><div id="actionGrid" class="target-grid"></div><button class="primary" id="forgeBtn" hidden>✒️ PLANTAR EVIDÊNCIA FALSA</button></div>
   <div id="voteActions" hidden><h3 class="sec">VOTAÇÃO <small id="voteCount"></small></h3><p class="hint">Toque em quem deve ser eliminado. Dá para mudar o voto até o tempo acabar.</p><div id="voteGrid" class="target-grid"></div></div>
@@ -50,12 +53,22 @@
   <div id="endPanel" class="end-panel" hidden></div>
   <h3 class="sec">MORADORES</h3><div id="gameRoster" class="strip"></div>
   <h3 class="sec">CRÔNICAS DA FIRMA</h3><div id="events" class="events"></div>
+  </div>
+  <div id="tabMissions" class="tabp" hidden></div>
+  <div id="tabInv" class="tabp" hidden></div>
+  <div id="tabActs" class="tabp" hidden></div>
 </section>
+<nav id="dock" class="dock" hidden>
+  <button data-tab="tabCase" class="on"><i>🗂️</i><span>CASO</span></button>
+  <button data-tab="tabMissions"><i>📌</i><span>MISSÕES</span><em id="bdgM" hidden></em></button>
+  <button data-tab="tabInv"><i>🎒</i><span>OBJETOS</span></button>
+  <button data-tab="tabActs"><i>🖐️</i><span>AÇÕES</span><em id="bdgA" hidden></em></button>
+</nav>
 </main>
 <footer>UM JOGO DE MISTÉRIO · MULTIPLAYER AUTOMÁTICO</footer>
 
-<div id="reveal" class="reveal" hidden></div>
+<div id="reveal" class="reveal" hidden></div><div id="tutOv" class="tutov" hidden></div><div id="actFx" class="actfx" hidden></div>
 <div id="fx" class="fx" hidden></div>
 <div id="toasts" class="toasts"></div>
-<script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script src="/fx.js"></script><script src="/sfx.js"></script><script src="/app.js"></script>
+<script src="/socket.io/socket.io.js"></script><script src="/characters.js"></script><script src="/fx.js"></script><script src="/sfx.js"></script><script src="/app.js"></script><script src="/game2.js"></script><script src="/tutor.js"></script>
 </body></html>

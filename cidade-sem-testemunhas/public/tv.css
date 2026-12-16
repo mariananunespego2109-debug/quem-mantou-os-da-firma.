@@ -134,3 +134,9 @@ body[data-phase=lobby] .scene{background:linear-gradient(#1a0b3c,#0a0612)}
 .intro-ui{position:absolute;right:2vw;bottom:3vh;display:flex;gap:12px;opacity:.0;transition:opacity .4s}
 .intro:hover .intro-ui,.intro-ui.show{opacity:1}
 .intro-ui button{padding:10px 22px;font:600 clamp(14px,1.5vw,22px) Oswald,sans-serif;letter-spacing:.14em;background:rgba(40,0,10,.8);color:#fff;border:2px solid #ff4d6e;border-radius:10px;cursor:pointer}
+
+.assChip{display:inline-block;margin-right:14px;padding:4px 12px;border:2px solid #ff4b63;border-radius:4px;background:#2a0c12;font:600 clamp(11px,1.1vw,17px) Oswald,sans-serif;letter-spacing:.12em;color:#ffd7dc}.assChip b{color:#ff4b63;font-size:1.3em}
+.accBanner{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:120;max-width:90vw;padding:.5em 1.2em;background:#7a0c1a;color:#fff;border:3px solid #ff4b63;border-radius:6px;font:700 clamp(22px,3.6vw,56px) Oswald,Impact,sans-serif;letter-spacing:.06em;text-align:center;box-shadow:0 0 70px #f00a}
+.accBanner.go{animation:accin .5s cubic-bezier(.2,1.6,.4,1)}.accBanner span{display:inline-block;animation:point .5s infinite alternate}
+@keyframes accin{from{opacity:0;transform:translateX(-50%) scale(2.6) rotate(-4deg)}}@keyframes point{to{transform:translateX(12px)}}
+body{font-family:'Special Elite','Courier New',monospace}h1,h2,h3,.kicker{font-family:Oswald,Impact,sans-serif}
