@@ -11,7 +11,7 @@
     'Falsificador':  { e: '✒️', c: '#f5dc3a', team: 'MORADOR', d: 'Plante uma evidência falsa (uma vez).', how: 'Uma pista anônima aparece nas crônicas e confunde a cidade.', verb: 'FALSIFIQUE', noTarget: true },
     'Cidadão':       { e: '🏙️', c: '#6fd0ff', team: 'MORADOR', d: 'Descubra os assassinos e sobreviva.', how: 'Converse, desconfie e vote com sabedoria.' }
   };
-  var ACTING = ['Assassino', 'Detetive', 'Médico', 'Perito', 'Guarda-costas', 'Chantagista', 'Falsificador'];
+  var ACTING = ['Assassino', 'Detetive', 'Médico'];
   var ICON = { death: '💀', save: '🛡️', silence: '🤐', vote: '⚖️', win: '🏆', start: '🌙', join: '👋', leave: '🚪', info: '📰' };
   var PHASE = {
     lobby: { t: 'LOBBY', title: 'A FIRMA AGUARDA', help: '' },
@@ -46,7 +46,7 @@
     view = v;
     ['entry', 'lobby', 'game', 'tutorial'].forEach(function (x) { $(x).hidden = x !== v; });
     $('cover').hidden = v !== 'entry'; $('topbar').hidden = v === 'entry';
-    $('roomTag').textContent = me.code ? 'SALA ' + me.code : ''; $('dock').hidden = v !== 'game';
+    $('roomTag').textContent = me.code ? 'SALA ' + me.code : '';
     document.dispatchEvent(new CustomEvent('cst-view', { detail: v }));
     window.scrollTo(0, 0);
   }
@@ -165,6 +165,19 @@
 
   /* ---------- jogo ---------- */
   function setPhaseTheme(s) { document.body.dataset.phase = s.phase; }
+  function instruction(s, alive) {
+    if (s.phase === 'ended') return '';
+    if (alive === false) return '💀 Você morreu. Mortos não falam. Só assista.';
+    if (s.phase === 'night') {
+      if (me.role === 'Assassino') return (me.partners && me.partners.length ? '🔪 Escolham a MESMA vítima com seu parceiro.' : '🔪 Escolha quem vai morrer.');
+      if (me.role === 'Detetive') return '🔍 Escolha alguém para investigar.';
+      if (me.role === 'Médico') return '💉 Escolha alguém para salvar.';
+      return '😴 Fique de olhos fechados. Espere amanhecer.';
+    }
+    if (s.phase === 'discussion') return '💬 Conversem! Quem é o assassino?';
+    if (s.phase === 'vote') return '⚖️ Toque em quem deve ser eliminado.';
+    return '';
+  }
   function renderGame(s) {
     var mp = meP(), R = ROLES[me.role], alive = mp && mp.alive, ph = PHASE[s.phase] || PHASE.lobby;
     // cartão do jogador
@@ -174,7 +187,7 @@
     var chip = $('roleChip'); if (chip) chip.onclick = function () { showReveal(true); };
     $('phaseLabel').textContent = 'RODADA ' + Math.max(1, s.round) + ' · ' + ph.t;
     $('phaseTitle').textContent = s.phase === 'ended' ? (s.winner === 'Assassinos' ? 'OS ASSASSINOS VENCERAM' : 'A FIRMA FOI SALVA') : ph.title;
-    $('phaseHelp').textContent = alive === false && s.phase !== 'ended' ? '💀 Você morreu. Mortos não falam — apenas observe.' : ph.help;
+    $('phaseHelp').textContent = instruction(s, alive);
     // ação da noite
     var canAct = s.phase === 'night' && alive && ACTING.indexOf(me.role) >= 0 && R;
     $('playerActions').hidden = !canAct;

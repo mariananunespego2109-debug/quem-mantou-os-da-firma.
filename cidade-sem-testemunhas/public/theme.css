@@ -56,3 +56,58 @@ body[data-tab]:not([data-tab=tabCase]) .phase-hero{padding:8px 12px;margin:8px 0
 body[data-tab]:not([data-tab=tabCase]) .phase-hero .hint,body[data-tab]:not([data-tab=tabCase]) .phase-hero .ph-text h2{display:none}
 body[data-tab]:not([data-tab=tabCase]) .ring{width:48px;height:48px}
 body[data-tab]:not([data-tab=tabCase]) .ring span{font-size:.8rem}
+
+/* ======== V5: visual cinematográfico e simples ======== */
+h1,h2,h3,.eyebrow,.primary,.brand,.ghost,.roomline,.role-chip,.pick b,.sec{font-family:'Bebas Neue','Oswald',Impact,sans-serif;letter-spacing:.06em;font-weight:400}
+.panel h2{font-size:2.3rem;line-height:1;border-bottom:3px solid #c2182d}
+.sec{font-size:1.35rem;color:#fff;border:0;display:flex;gap:8px}.sec::before{content:"";width:6px;height:1.1em;background:#e0304a;box-shadow:0 0 10px #e0304a}
+.primary{font-size:1.55rem;padding:16px;letter-spacing:.1em;border-radius:8px;box-shadow:0 8px 28px rgba(220,30,60,.45),inset 0 1px 0 #ff9aa8aa}
+.ghost{font-size:1.2rem;border-radius:8px}
+.bg::before{content:"";position:absolute;inset:-20%;background:radial-gradient(40% 30% at 20% 30%,rgba(255,255,255,.07),transparent 70%),radial-gradient(45% 30% at 80% 60%,rgba(255,255,255,.06),transparent 70%),radial-gradient(50% 30% at 40% 90%,rgba(255,255,255,.05),transparent 70%);animation:fog 22s linear infinite alternate}
+@keyframes fog{from{transform:translateX(-6%)}to{transform:translateX(6%) translateY(-3%)}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.65))}
+.topbar{z-index:35}
+/* faixa de fase */
+.phase-hero{position:relative;overflow:hidden;min-height:170px;flex-direction:row!important;text-align:left!important;padding:18px 16px;border-radius:10px;border:2px solid color-mix(in srgb,var(--pa) 60%,#000);box-shadow:0 0 40px color-mix(in srgb,var(--pa) 35%,transparent),inset 0 0 60px #0008;background:linear-gradient(135deg,color-mix(in srgb,var(--pa) 28%,#0a0507),#07040a 70%)}
+.phase-hero::before{content:"🌙";position:absolute;right:-18px;top:-30px;font-size:11rem;opacity:.16;filter:blur(.5px);animation:icofloat 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes icofloat{to{transform:translateY(14px) rotate(6deg)}}
+body[data-phase=discussion] .phase-hero::before{content:"☀️"}body[data-phase=vote] .phase-hero::before{content:"⚖️"}body[data-phase=ended] .phase-hero::before{content:"🏁"}
+.ph-text{position:relative;z-index:1}.ph-text .eyebrow{font-size:1rem;color:var(--pa);letter-spacing:.3em}
+.ph-text h2{font-size:2.6rem!important;line-height:.95;margin:4px 0 10px!important;color:#fff;text-shadow:0 0 24px color-mix(in srgb,var(--pa) 70%,transparent)}
+#phaseHelp{display:inline-block;margin:0;padding:8px 12px;background:#000a;border-left:4px solid var(--pa);color:#fff;font-size:1.12rem;line-height:1.3;border-radius:0 6px 6px 0}
+.ring{position:relative;z-index:1;width:92px;height:92px}.ring span{font:2rem 'Bebas Neue',Impact!important;color:#fff}
+/* meu cartão */
+.me-card{padding:10px 12px;border-radius:10px;border:2px solid #5a2a30;box-shadow:0 10px 30px #000a}
+.me-av{width:64px;height:78px;border-radius:2px;border:3px solid #e8dfcf;border-bottom-width:10px;transform:rotate(-3deg)}
+.me-info b{font:2rem/1 'Bebas Neue',Impact;letter-spacing:.06em}
+.role-chip{font-size:1.3rem;border-radius:8px;padding:8px 12px}
+/* alvos grandes */
+.target-grid{grid-template-columns:repeat(3,1fr)!important;gap:12px!important}
+.target{padding:8px 8px 6px!important}
+.target .mini{width:100%!important;height:auto!important;aspect-ratio:4/5;border:0!important;transform:none!important;margin:0}
+.target b{font:1.25rem 'Bebas Neue',Impact!important;letter-spacing:.05em;margin-top:4px;color:#1a1210}
+.target.sel::after{content:"🎯";position:absolute;top:6px;right:6px;font-size:1.6rem;filter:drop-shadow(0 0 6px #f00);animation:pop .3s}
+.target{position:relative}
+#voteActions .target.sel::after{content:"👆"}
+#playerActions,#voteActions{padding:14px;border-radius:10px;background:linear-gradient(160deg,#1f0a10,#0b0507);border:2px solid #6a1822;box-shadow:0 0 30px rgba(224,48,74,.18);animation:rise .4s both;margin-top:14px}
+#playerActions .sec,#voteActions .sec{margin-top:0;font-size:1.7rem}
+/* lobby */
+.pick-grid{grid-template-columns:repeat(3,1fr)!important;gap:12px!important}
+.pick b{display:none}
+.cfg{padding:14px;border:2px solid #6a1822;border-radius:10px;background:#12080a}
+.seg button{font-family:'Bebas Neue',Impact;font-size:1.3rem;border-radius:8px;padding:14px 6px}
+.seg button b{font-size:2.6rem}
+.chat{border-radius:8px;height:200px}
+.event{font-size:.95rem}
+.strip-item{flex-basis:84px}
+.notice{border-radius:8px;font-size:1.05rem}
+/* tutorial */
+.to-title{font-family:'Bebas Neue',Impact;font-weight:400;font-size:2.6rem}
+.to-stage{border-radius:14px}
+/* V5.1 ajuste de largura */
+.ph-text{flex:1 1 auto;min-width:0}
+.ph-text h2{font-size:clamp(1.7rem,8vw,2.4rem)!important;overflow-wrap:anywhere}
+.ring{flex:0 0 76px;width:76px;height:76px;margin-left:8px}
+.ring span{font-size:1.7rem!important}
+#phaseHelp{display:block;font-size:1rem}
+.phase-hero{min-height:150px;align-items:center}
